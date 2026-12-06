@@ -4,17 +4,29 @@ let
   theme = config.zephyrus.mainThemeMeta;
   grubThemeTxt = pkgs.writeText "grub-theme.txt" (
     builtins.replaceStrings
-      [ "@NAME@" "@SPACED_NAME@" "@BG@" "@TEXT@" "@SUBTEXT@" "@BRIGHT@" "@ACCENT@" "@SECONDARY@" ]
-      [ theme.name theme.spacedName theme.bg theme.text theme.subtext theme.bright theme.accent theme.secondary ]
+      [ "@NAME@" "@SPACED_NAME@" "@BG@" "@MUTED@" "@TEXT@" "@SUBTEXT@" "@BRIGHT@" "@ACCENT@" "@SECONDARY@" ]
+      [ theme.name theme.spacedName theme.bg theme.muted theme.text theme.subtext theme.bright theme.accent theme.secondary ]
       (builtins.readFile ./grub/theme.txt)
   );
   grubTheme = pkgs.runCommand "grub-${theme.slug}" {
-    nativeBuildInputs = [ pkgs.grub2 ];
+    nativeBuildInputs = [ pkgs.grub2 pkgs.python3 ];
   } ''
     mkdir -p "$out"
     cp ${grubThemeTxt} "$out/theme.txt"
     cp ${theme.wallpaper} "$out/background.png"
-    for size in 18 24 36; do
+    python3 ${./grub/make_assets.py} \
+      --out "$out" \
+      --bg "${theme.bg}" \
+      --surface "${theme.surface}" \
+      --overlay "${theme.overlay}" \
+      --border "${theme.border}" \
+      --bright "${theme.bright}" \
+      --accent "${theme.accent}"
+    grub-mkfont --name="JetBrains Mono Light" --size 34 --output "$out/mono-light-34.pf2" \
+      ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Light.ttf
+    grub-mkfont --name="JetBrains Mono Medium" --size 18 --output "$out/mono-medium-18.pf2" \
+      ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Medium.ttf
+    for size in 14 16 18; do
       grub-mkfont --size "$size" --output "$out/mono-$size.pf2" \
         ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Regular.ttf
     done

@@ -61,6 +61,7 @@ let
     cp ${theme.wallpaper} "$theme/background.png"
     cp ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Regular.ttf "$theme/"
     cp ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Light.ttf "$theme/"
+    cp ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Medium.ttf "$theme/"
     ln -s "${theme.slug}" "$out/share/sddm/themes/active"
   '';
 in
