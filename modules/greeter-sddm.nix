@@ -1,14 +1,67 @@
-# Main graphical login: custom Midnight Blue SDDM theme on KWin Wayland.
-{ pkgs, ... }:
+# Main graphical login: custom SDDM theme on KWin Wayland, driven by zephyrus.mainTheme.
+{ config, pkgs, ... }:
 
 let
-  midnightTheme = pkgs.runCommand "sddm-midnight-blue" { } ''
-    theme="$out/share/sddm/themes/midnight-blue"
+  theme = config.zephyrus.mainThemeMeta;
+  render = file:
+    pkgs.writeText "sddm-${theme.slug}-${baseNameOf file}" (
+      builtins.replaceStrings
+        [
+          "@SLUG@"
+          "@NAME@"
+          "@SPACED_NAME@"
+          "@TAGLINE@"
+          "@DESCRIPTION@"
+          "@BG@"
+          "@BG_HEX@"
+          "@SURFACE@"
+          "@SURFACE_HEX@"
+          "@OVERLAY@"
+          "@BORDER@"
+          "@MUTED@"
+          "@SUBTEXT@"
+          "@TEXT@"
+          "@BRIGHT@"
+          "@ACCENT@"
+          "@ACCENT_HOVER@"
+          "@SECONDARY@"
+          "@YELLOW@"
+          "@RED@"
+        ]
+        [
+          theme.slug
+          theme.name
+          theme.spacedName
+          theme.tagline
+          theme.description
+          theme.bg
+          theme.bgHex
+          theme.surface
+          theme.surfaceHex
+          theme.overlay
+          theme.border
+          theme.muted
+          theme.subtext
+          theme.text
+          theme.bright
+          theme.accent
+          theme.accentHover
+          theme.secondary
+          theme.yellow
+          theme.red
+        ]
+        (builtins.readFile file)
+    );
+  sddmTheme = pkgs.runCommand "sddm-${theme.slug}" { } ''
+    theme="$out/share/sddm/themes/${theme.slug}"
     mkdir -p "$theme"
-    cp ${./sddm}/* "$theme/"
-    cp ${../home/wallpapers/midnight-blue.png} "$theme/background.png"
+    cp ${render ./sddm/Main.qml} "$theme/Main.qml"
+    cp ${render ./sddm/metadata.desktop} "$theme/metadata.desktop"
+    cp ${./sddm/theme.conf} "$theme/theme.conf"
+    cp ${theme.wallpaper} "$theme/background.png"
     cp ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Regular.ttf "$theme/"
     cp ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Light.ttf "$theme/"
+    ln -s "${theme.slug}" "$out/share/sddm/themes/active"
   '';
 in
 
@@ -21,18 +74,18 @@ in
         enable = true;
         compositor = "kwin";
       };
-      theme = "midnight-blue";
+      theme = theme.slug;
       settings = {
         Users.RememberLastSession = false;
         # Give each revision a distinct QML URL, independent of the system symlink.
-        Theme.ThemeDir = "${midnightTheme}/share/sddm/themes";
+        Theme.ThemeDir = "${sddmTheme}/share/sddm/themes";
       };
       extraPackages = [
-        midnightTheme
+        sddmTheme
         pkgs.kdePackages.qtsvg
         pkgs.kdePackages.qtvirtualkeyboard
       ];
     };
   };
-  environment.systemPackages = [ midnightTheme ];
+  environment.systemPackages = [ sddmTheme ];
 }

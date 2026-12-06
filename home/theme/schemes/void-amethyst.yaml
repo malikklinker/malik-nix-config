@@ -1,0 +1,25 @@
+system: base16
+name: Void Amethyst
+author: Malik
+variant: dark
+palette:
+  base00: '#000000'
+  base01: '#08060d'
+  base02: '#171126'
+  base03: '#51456e'
+  base04: '#877aa6'
+  base05: '#cfc8de'
+  base06: '#e4def0'
+  base07: '#f4f0fa'
+  base08: '#ec6a98'
+  base09: '#de9578'
+  base0A: '#dec487'
+  base0B: '#7ec4a6'
+  base0C: '#80bdd6'
+  base0D: '#b486f5'
+  base0E: '#e87bc1'
+  base0F: '#bf70ab'
+desktop-roles:
+  accent: base0D
+  secondary: base0E
+keyboard: '#7b2cbf'

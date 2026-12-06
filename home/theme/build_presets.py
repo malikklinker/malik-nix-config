@@ -10,9 +10,13 @@ import yaml
 
 
 source, output, custom = map(Path, sys.argv[1:])
-favorites = [
-    "catppuccin-mocha",
+main_themes = [
+    "void-amethyst",
     "midnight-blue",
+]
+favorites = [
+    *main_themes,
+    "catppuccin-mocha",
     "catppuccin-latte",
     "catppuccin-frappe",
     "catppuccin-macchiato",
@@ -55,11 +59,18 @@ for file in sorted(files.values()):
         for i in range(16)
     ):
         raise ValueError(f"Invalid palette: {file.name}")
+    keyboard = data.get("keyboard")
+    if keyboard is not None:
+        keyboard = str(keyboard).lower()
+        if not re.fullmatch(r"#[0-9a-f]{6}", keyboard):
+            raise ValueError(f"Invalid keyboard color: {file.name}")
     theme = {
         "id": f"base16-{file.stem}",
         "slug": file.stem,
         "name": data["name"],
         "variant": data.get("variant", "dark"),
+        "main": file.stem in main_themes,
+        **({"keyboard": keyboard} if keyboard is not None else {}),
         "palette": palette,
         "colors": {
             role: palette[key]
@@ -82,4 +93,4 @@ catalog.sort(
     )
 )
 (output / "catalog.json").write_text(json.dumps(catalog) + "\n")
-assert catalog[0]["slug"] == "catppuccin-mocha"
+assert [theme["slug"] for theme in catalog[: len(main_themes)]] == main_themes

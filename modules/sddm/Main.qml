@@ -7,10 +7,10 @@ Item {
     width: 1440
     height: 900
 
-    readonly property color ink: "#c5cbd6"
-    readonly property color muted: "#8a98aa"
-    readonly property color blue: "#8aafd0"
-    readonly property color lavender: "#ada0d5"
+    readonly property color ink: "@TEXT@"
+    readonly property color muted: "@SUBTEXT@"
+    readonly property color accent: "@ACCENT@"
+    readonly property color secondary: "@SECONDARY@"
     readonly property string mono: regularFont.name
     readonly property real uiScale: Math.min(width / 1440, height / 900)
     property date now: new Date()
@@ -55,9 +55,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0; color: "#55090c14" }
-            GradientStop { position: 0.55; color: "#10090c14" }
-            GradientStop { position: 1; color: "#b3090c14" }
+            GradientStop { position: 0; color: "#55@BG_HEX@" }
+            GradientStop { position: 0.55; color: "#10@BG_HEX@" }
+            GradientStop { position: 1; color: "#b3@BG_HEX@" }
         }
     }
 
@@ -70,18 +70,18 @@ Item {
     component Field: TextField {
         implicitHeight: 52
         color: root.ink
-        placeholderTextColor: "#536479"
+        placeholderTextColor: "@MUTED@"
         font.family: root.mono
         font.pixelSize: 15
         leftPadding: 16
         rightPadding: 16
         selectByMouse: true
-        selectionColor: root.blue
-        selectedTextColor: "#090c14"
+        selectionColor: root.accent
+        selectedTextColor: "@BG@"
         background: Rectangle {
-            color: "#121824"
+            color: "@SURFACE@"
             border.width: 1
-            border.color: parent.activeFocus ? root.blue : "#26364b"
+            border.color: parent.activeFocus ? root.accent : "@OVERLAY@"
             Behavior on border.color { ColorAnimation { duration: 150 } }
         }
     }
@@ -93,16 +93,16 @@ Item {
         hoverEnabled: true
         contentItem: Text {
             text: quietButton.text
-            color: quietButton.enabled ? (quietButton.hovered ? root.blue : root.ink) : "#536479"
+            color: quietButton.enabled ? (quietButton.hovered ? root.accent : root.ink) : "@MUTED@"
             font.family: root.mono
             font.pixelSize: 12
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
-            color: quietButton.down ? "#26364b" : quietButton.hovered ? "#d9121824" : "#99090c14"
+            color: quietButton.down ? "@OVERLAY@" : quietButton.hovered ? "#d9@SURFACE_HEX@" : "#99@BG_HEX@"
             border.width: 1
-            border.color: quietButton.activeFocus ? root.blue : "#26364b"
+            border.color: quietButton.activeFocus ? root.accent : "@OVERLAY@"
             Behavior on color { ColorAnimation { duration: 150 } }
         }
     }
@@ -120,7 +120,7 @@ Item {
         Row {
             anchors { left: parent.left; top: parent.top; leftMargin: 80; topMargin: 54 }
             spacing: 16
-            Rectangle { width: 3; height: 18; color: root.blue }
+            Rectangle { width: 3; height: 18; color: root.accent }
             Caption { text: "Z E P H Y R U S"; color: root.ink; font.pixelSize: 14 }
         }
         Caption {
@@ -131,16 +131,16 @@ Item {
         Column {
             anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: 80; verticalCenterOffset: -45 }
             spacing: 18
-            Caption { text: "M I D N I G H T   B L U E"; color: root.lavender }
+            Caption { text: "@SPACED_NAME@"; color: root.secondary }
             Text {
                 text: Qt.formatTime(root.now, "HH:mm")
-                color: "#ecf0f6"
+                color: "@BRIGHT@"
                 font.family: root.mono
                 font.pixelSize: 112
                 font.weight: Font.Light
                 font.letterSpacing: -6
             }
-            Rectangle { width: 52; height: 2; color: root.blue }
+            Rectangle { width: 52; height: 2; color: root.accent }
             Text {
                 text: Qt.formatDate(root.now, "dddd, MMMM d")
                 color: root.ink
@@ -154,11 +154,11 @@ Item {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 80 }
             width: 440
             height: 440
-            color: "#eb090c14"
-            border.color: "#34465b"
+            color: "#eb@BG_HEX@"
+            border.color: "@BORDER@"
             border.width: 1
 
-            Rectangle { x: 36; y: 0; width: 56; height: 2; color: root.blue }
+            Rectangle { x: 36; y: 0; width: 56; height: 2; color: root.accent }
             ColumnLayout {
                 anchors { fill: parent; margins: 36; topMargin: 32; bottomMargin: 28 }
                 spacing: 0
@@ -182,7 +182,7 @@ Item {
                         text: keyboard.capsLock ? "CAPS LOCK" : ""
                         font.family: root.mono
                         font.pixelSize: 10
-                        color: "#c9bc8b"
+                        color: "@YELLOW@"
                     }
                 }
                 Field {
@@ -223,12 +223,12 @@ Item {
                         x: sessions.width - width - 16
                         anchors.verticalCenter: parent.verticalCenter
                         text: "⌄"
-                        color: root.blue
+                        color: root.accent
                         font.pixelSize: 20
                     }
                     background: Rectangle {
-                        color: "#121824"
-                        border.color: sessions.activeFocus ? root.blue : "#26364b"
+                        color: "@SURFACE@"
+                        border.color: sessions.activeFocus ? root.accent : "@OVERLAY@"
                     }
                     delegate: ItemDelegate {
                         width: sessions.width - 2
@@ -236,12 +236,12 @@ Item {
                         highlighted: sessions.highlightedIndex === index
                         contentItem: Text {
                             text: parent.text
-                            color: parent.highlighted ? root.blue : root.ink
+                            color: parent.highlighted ? root.accent : root.ink
                             font.family: root.mono
                             font.pixelSize: 13
                             elide: Text.ElideRight
                         }
-                        background: Rectangle { color: parent.highlighted ? "#26364b" : "#121824" }
+                        background: Rectangle { color: parent.highlighted ? "@OVERLAY@" : "@SURFACE@" }
                     }
                     popup: Popup {
                         y: sessions.height + 4
@@ -255,14 +255,14 @@ Item {
                             currentIndex: sessions.highlightedIndex
                             ScrollIndicator.vertical: ScrollIndicator { }
                         }
-                        background: Rectangle { color: "#121824"; border.color: root.blue }
+                        background: Rectangle { color: "@SURFACE@"; border.color: root.accent }
                     }
                 }
                 Text {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 48
                     text: root.errorMessage
-                    color: "#cf8993"
+                    color: "@RED@"
                     font.family: root.mono
                     font.pixelSize: 11
                     wrapMode: Text.WordWrap
@@ -279,7 +279,7 @@ Item {
                     text: root.busy ? "Signing in…" : "Sign in  →"
                     contentItem: Text {
                         text: login.text
-                        color: "#090c14"
+                        color: "@BG@"
                         font.family: root.mono
                         font.pixelSize: 15
                         font.weight: Font.Medium
@@ -287,9 +287,9 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
-                        color: !login.enabled ? "#536479" : login.down ? root.lavender : login.hovered ? "#b2cce2" : root.blue
+                        color: !login.enabled ? "@MUTED@" : login.down ? root.secondary : login.hovered ? "@ACCENT_HOVER@" : root.accent
                         border.width: login.activeFocus ? 2 : 0
-                        border.color: "#ecf0f6"
+                        border.color: "@BRIGHT@"
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
                     onClicked: root.signIn()
@@ -300,7 +300,7 @@ Item {
 
         Caption {
             anchors { left: parent.left; bottom: parent.bottom; leftMargin: 80; bottomMargin: 55 }
-            text: "A QUIET PLACE TO THINK."
+            text: "@TAGLINE@"
             font.pixelSize: 10
         }
         Row {
@@ -321,8 +321,8 @@ Item {
         modal: true
         padding: 28
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        background: Rectangle { color: "#121824"; border.color: "#34465b" }
-        Overlay.modal: Rectangle { color: "#aa090c14" }
+        background: Rectangle { color: "@SURFACE@"; border.color: "@BORDER@" }
+        Overlay.modal: Rectangle { color: "#aa@BG_HEX@" }
         contentItem: ColumnLayout {
             spacing: 24
             Text { text: "Ready to " + powerDialog.action + "?"; color: root.ink; font.family: root.mono; font.pixelSize: 18 }

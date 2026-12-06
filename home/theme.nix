@@ -15,6 +15,11 @@ let
     cp ${./theme/vivaldi.css.in} "$out/vivaldi.css.in"
     cp ${./theme/thunar.css.in} "$out/thunar.css.in"
     cp ${./vivaldi/desktop.css} "$out/vivaldi-base.css"
+    mkdir -p "$out/wallpapers" "$out/fastfetch"
+    cp ${./wallpapers/midnight-blue.png} "$out/wallpapers/midnight-blue.png"
+    cp ${./wallpapers/void-amethyst.png} "$out/wallpapers/void-amethyst.png"
+    cp ${./fastfetch/starry-sky.txt} "$out/fastfetch/starry-sky.txt"
+    cp ${./fastfetch/amethyst-peaks.txt} "$out/fastfetch/amethyst-peaks.txt"
   '';
   themeSet = pkgs.writeShellApplication {
     name = "theme-set";
@@ -40,8 +45,9 @@ in
   xdg.configFile = {
     "desktop-theme/apply".source = "${themeSet}/bin/theme-set";
     "desktop-theme/catalog.json".source = "${presets}/catalog.json";
+    "fastfetch/config.jsonc".source = config.lib.file.mkOutOfStoreSymlink "${state}/fastfetch.jsonc";
     "desktop-theme/tinty.toml".source = (pkgs.formats.toml { }).generate "desktop-tinty.toml" {
-      default-scheme = "base16-catppuccin-mocha";
+      default-scheme = "base16-void-amethyst";
       items = [
         {
           name = "desktop";
@@ -94,6 +100,7 @@ in
       Description = "Restore the selected desktop palette";
       PartOf = [ "graphical-session.target" ];
       Before = [
+        "hyprpaper.service"
         "quickshell.service"
         "walker.service"
       ];

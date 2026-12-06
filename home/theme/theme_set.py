@@ -28,7 +28,7 @@ def run(command):
         return None
 
 
-def reload_apps(theme):
+def reload_apps(theme, assets):
     if os.environ.get("DESKTOP_THEME_NO_RELOAD") == "1":
         return
     # Helix reloads configuration and its selected theme on SIGUSR1.
@@ -40,6 +40,9 @@ def reload_apps(theme):
         print(result.stderr.strip(), file=sys.stderr)
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         run(["hyprctl", "reload", "config-only"])
+        wallpaper = assets / "wallpapers" / f"{theme['slug']}.png"
+        if wallpaper.exists():
+            run(["hyprctl", "hyprpaper", "wallpaper", f",{wallpaper},cover"])
     run(["makoctl", "reload"])
     run(["systemctl", "--user", "try-restart", "walker.service"])
     preference = "prefer-dark" if theme["variant"] == "dark" else "prefer-light"
@@ -55,31 +58,47 @@ def reload_apps(theme):
                 pass
 
 
+def blend_hex(base, tint, alpha):
+    """Blend two #rrggbb colors into an opaque #rrggbb surface color."""
+    br, bg, bb = int(base[1:3], 16), int(base[3:5], 16), int(base[5:7], 16)
+    tr, tg, tb = int(tint[1:3], 16), int(tint[3:5], 16), int(tint[5:7], 16)
+    r = round(br * (1 - alpha) + tr * alpha)
+    g = round(bg * (1 - alpha) + tg * alpha)
+    b = round(bb * (1 - alpha) + tb * alpha)
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
 def zed_theme(theme):
     """A flat editor theme using the same semantic colors as the desktop."""
     c, p = theme["colors"], theme["palette"]
-    style = {}
+    style = {"background.appearance": "blurred"}
+    # GPUI layers inner surfaces on top of `background`; keep the tint on
+    # `background` alone so alpha doesn't stack to near-opaque.
+    style["background"] = c["background"] + "c7"
+    for key in [
+        "editor.background",
+        "editor.gutter.background",
+        "toolbar.background",
+        "tab.active_background",
+        "terminal.background",
+        "surface.background",
+        "title_bar.background",
+        "title_bar.inactive_background",
+        "editor.subheader.background",
+    ]:
+        style[key] = "#00000000"
+    for key in [
+        "panel.background",
+        "status_bar.background",
+        "tab_bar.background",
+        "tab.inactive_background",
+    ]:
+        style[key] = c["surface"] + "33"
+    # Keep floating popups (hover, signature help, completions) opaque so
+    # editor code underneath does not bleed through.
+    style["elevated_surface.background"] = c["surface"]
+    style["editor.active_line.background"] = c["surface"] + "55"
     for role, keys in {
-        "background": [
-            "background",
-            "editor.background",
-            "editor.gutter.background",
-            "toolbar.background",
-            "tab.active_background",
-            "terminal.background",
-        ],
-        "surface": [
-            "surface.background",
-            "elevated_surface.background",
-            "panel.background",
-            "title_bar.background",
-            "title_bar.inactive_background",
-            "status_bar.background",
-            "tab_bar.background",
-            "tab.inactive_background",
-            "editor.active_line.background",
-            "editor.subheader.background",
-        ],
         "overlay": [
             "border",
             "border.variant",
@@ -124,7 +143,9 @@ def zed_theme(theme):
     }.items():
         for status in statuses:
             style[status] = c[role]
-            style[f"{status}.background"] = c[role] + "18"
+            # Status backgrounds are used on floating diagnostic popups; blend
+            # into an opaque surface so code underneath does not bleed through.
+            style[f"{status}.background"] = blend_hex(c["surface"], c[role], 0.14)
             style[f"{status}.border"] = c[role] + "50"
     style.update(
         {
@@ -153,7 +174,7 @@ def zed_theme(theme):
             "scrollbar.track.background": "#00000000",
             "scrollbar.track.border": "#00000000",
             "editor.hover_line_number": c["subtext"],
-            "editor.indent_guide": c["overlay"],
+            "editor.indent_guide": "#00000000",
             "editor.indent_guide_active": c["muted"],
             "editor.active_wrap_guide": c["overlay"],
             "editor.document_highlight.read_background": c["accent"] + "20",
@@ -222,7 +243,7 @@ def zed_theme(theme):
         "string": p["base0B"],
         "special": p["base0C"],
     }
-    if theme["slug"] == "midnight-blue":
+    if theme["slug"] in ("midnight-blue", "void-amethyst"):
         roles.update(
             keyword=c["accent"],
             function=c["accent"],
@@ -306,7 +327,7 @@ def helix_theme(theme):
         "keyword": p["base0E"], "function": p["base0D"],
         "type": p["base0A"], "constant": p["base09"], "string": p["base0B"],
     }
-    if theme["slug"] == "midnight-blue":
+    if theme["slug"] in ("midnight-blue", "void-amethyst"):
         roles.update(keyword=c["accent"], function=c["accent"],
                      type=c["secondary"], constant=c["secondary"], string=c["cyan"])
     styles = {key: {"fg": value} for key, value in roles.items()}
@@ -345,6 +366,7 @@ def helix_theme(theme):
         "ui.menu.scroll": {"fg": c["muted"], "bg": c["surface"]},
         "ui.window": {"fg": c["overlay"]},
         "ui.virtual": {"fg": c["muted"]},
+        "ui.virtual.indent-guide": {"fg": c["overlay"]},
         "ui.virtual.jump-label": {"fg": c["background"], "bg": c["secondary"], "modifiers": ["bold"]},
         "markup.heading": {"fg": c["accent"], "modifiers": ["bold"]},
         "markup.bold": {"modifiers": ["bold"]},
@@ -364,6 +386,51 @@ def helix_theme(theme):
             return "{ " + ", ".join(f"{key} = {value(val)}" for key, val in item.items()) + " }"
         return json.dumps(item)
     return "\n".join(f'{json.dumps(key)} = {value(style)}' for key, style in styles.items()) + "\n"
+
+
+def fastfetch_config(theme, assets):
+    """Per-theme Fastfetch config using the theme's ASCII art and ANSI roles."""
+    is_amethyst = theme["slug"] == "void-amethyst"
+    logo_file = "amethyst-peaks.txt" if is_amethyst else "starry-sky.txt"
+    return {
+        "logo": {
+            "type": "data",
+            "source": (assets / "fastfetch" / logo_file).read_text(),
+            "color": {
+                "1": "blue",
+                "2": "magenta",
+                "3": "white",
+            },
+            "padding": {"right": 2},
+        },
+        "display": {
+            "separator": " 󰁔 ",
+            "color": {
+                "keys": "blue",
+                **({"title": "magenta"} if is_amethyst else {}),
+            },
+        },
+        "modules": [
+            "title",
+            "separator",
+            "os",
+            "host",
+            "kernel",
+            "uptime",
+            "packages",
+            "shell",
+            "de",
+            "wm",
+            "terminal",
+            "break",
+            "cpu",
+            "gpu",
+            "memory",
+            "disk",
+            "break",
+            "colors",
+        ],
+    }
 
 
 def apply_theme(theme, state, assets):
@@ -489,9 +556,25 @@ def apply_theme(theme, state, assets):
     atomic_write(state / "gtk4.css", gtk_css + ":root {\n" + variables + "\n}\n")
     atomic_write(state / "zed.json", json.dumps(zed_theme(theme), indent=2) + "\n")
     atomic_write(state / "helix.toml", helix_theme(theme))
+    atomic_write(
+        state / "fastfetch.jsonc",
+        json.dumps(fastfetch_config(theme, assets), indent=2) + "\n",
+    )
+    wallpaper = assets / "wallpapers" / f"{theme['slug']}.png"
+    link = state / "wallpaper.png"
+    if wallpaper.exists():
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        link.symlink_to(wallpaper)
+    elif not link.exists():
+        fallback = assets / "wallpapers/void-amethyst.png"
+        if fallback.exists():
+            if link.is_symlink():
+                link.unlink()
+            link.symlink_to(fallback)
     # Publish the palette last so Quickshell and Neovim see a completed update.
     atomic_write(state / "theme.json", json.dumps(theme) + "\n")
-    reload_apps(theme)
+    reload_apps(theme, assets)
 
 
 def main():
@@ -550,6 +633,10 @@ def main():
         )
         raise SystemExit(result.returncode)
     aliases = {
+        "amethyst": "void-amethyst",
+        "void": "void-amethyst",
+        "pitch": "void-amethyst",
+        "midnight": "midnight-blue",
         "mocha": "catppuccin-mocha",
         "latte": "catppuccin-latte",
         "frappe": "catppuccin-frappe",

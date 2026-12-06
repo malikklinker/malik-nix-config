@@ -65,7 +65,7 @@ Rectangle {
     anchor.edges: Edges.Bottom | Edges.Left
     anchor.gravity: Edges.Bottom | Edges.Right
     implicitWidth: 380
-    implicitHeight: 468
+    implicitHeight: 516
     color: "transparent"
     grabFocus: true
 
@@ -73,6 +73,8 @@ Rectangle {
       anchors.fill: parent
       radius: 0
       color: Theme.background
+      border.width: 1
+      border.color: Theme.overlay
 
       Text {
         x: 16
@@ -84,9 +86,86 @@ Rectangle {
         font.family: "JetBrainsMono Nerd Font"
       }
 
+      Text {
+        x: 16
+        y: 42
+        text: "MAIN THEMES"
+        color: Theme.subtext
+        font.pixelSize: 10
+        font.letterSpacing: 1.2
+        font.family: "JetBrainsMono Nerd Font"
+      }
+
+      Row {
+        id: mainThemesRow
+        x: 16
+        y: 58
+        width: parent.width - 32
+        spacing: 8
+        Repeater {
+          model: Theme.catalog.filter(theme => theme.main)
+          delegate: Rectangle {
+            id: pinnedCard
+            required property var modelData
+            property bool active: modelData.slug === Theme.current.slug
+            width: (mainThemesRow.width - mainThemesRow.spacing) / 2
+            height: 54
+            radius: 0
+            color: pinnedCard.active ? Theme.surface : pinnedMouse.containsMouse ? Theme.overlay : Theme.surface
+            border.width: 1
+            border.color: pinnedCard.active ? Theme.accent : pinnedMouse.containsMouse ? Theme.subtext : Theme.overlay
+
+            Text {
+              x: 10
+              y: 8
+              width: parent.width - 32
+              elide: Text.ElideRight
+              text: pinnedCard.modelData.name
+              color: Theme.text
+              font.pixelSize: 11
+              font.bold: pinnedCard.active
+              font.family: "JetBrainsMono Nerd Font"
+            }
+            Text {
+              anchors.right: parent.right
+              anchors.rightMargin: 8
+              y: 7
+              text: pinnedCard.active ? "✓" : ""
+              color: Theme.accent
+              font.pixelSize: 12
+            }
+            Row {
+              x: 10
+              y: 32
+              spacing: 4
+              Repeater {
+                model: pinnedCard.modelData.swatches
+                delegate: Rectangle {
+                  required property string modelData
+                  width: 21
+                  height: 10
+                  radius: 0
+                  color: modelData
+                  border.width: 1
+                  border.color: Theme.overlay
+                }
+              }
+            }
+            MouseArea {
+              id: pinnedMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              enabled: !applyTheme.running
+              onClicked: root.choose(pinnedCard.modelData)
+            }
+          }
+        }
+      }
+
       Rectangle {
         x: 16
-        y: 46
+        y: 122
         width: parent.width - 32
         height: 34
         color: Theme.surface
@@ -115,14 +194,17 @@ Rectangle {
       ListView {
         id: schemes
         x: 10
-        y: 88
+        y: 164
         width: parent.width - 20
-        height: 328
+        height: 300
         clip: true
         spacing: 3
         keyNavigationEnabled: true
-        model: Theme.catalog.filter(theme =>
-          `${theme.name} ${theme.slug}`.toLowerCase().includes(search.text.toLowerCase()))
+        model: Theme.catalog.filter(theme => {
+          const query = search.text.trim().toLowerCase()
+          if (query === "") return !theme.main
+          return `${theme.name} ${theme.slug}`.toLowerCase().includes(query)
+        })
         Keys.onEscapePressed: picker.visible = false
         Keys.onReturnPressed: {
           if (currentIndex >= 0) root.choose(model[currentIndex])
@@ -184,7 +266,7 @@ Rectangle {
 
       Text {
         x: 16
-        y: 426
+        y: 474
         width: parent.width - 32
         height: 32
         elide: Text.ElideRight

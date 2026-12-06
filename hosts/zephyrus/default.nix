@@ -9,6 +9,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ../../modules/main-themes.nix
     ../../modules/package-policy.nix
     ../../modules/bootloader.nix
     ../../modules/desktop.nix
@@ -16,6 +17,9 @@
     ../../modules/nvidia.nix
     ../../modules/power.nix
   ];
+
+  # Active boot and login theme ("void-amethyst" or "midnight-blue").
+  zephyrus.mainTheme = "void-amethyst";
 
   networking.hostName = "zephyrus";
   networking.networkmanager.enable = true;

@@ -52,7 +52,8 @@ def sync_theme():
     theme_path = STATE / "desktop-theme/theme.json"
     if not theme_path.exists():
         return
-    color = json.loads(theme_path.read_text())["colors"]["accent"]
+    theme = json.loads(theme_path.read_text())
+    color = theme.get("keyboard") or theme["colors"]["accent"]
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
         raise ValueError("Invalid keyboard color in desktop palette")
     run("asusctl", "aura", "effect", "static", "-c", color[1:])

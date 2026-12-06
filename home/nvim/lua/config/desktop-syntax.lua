@@ -14,7 +14,7 @@ function M.highlights(theme)
 		string = p.base0B,
 		special = p.base0C,
 	}
-	if theme.slug == "midnight-blue" then
+	if theme.slug == "midnight-blue" or theme.slug == "void-amethyst" then
 		colors.keyword = c.accent
 		colors.func = c.accent
 		colors.type = c.secondary

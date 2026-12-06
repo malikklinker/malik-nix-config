@@ -1,11 +1,11 @@
-# Midnight Blue: match the desktop palette and mountain wallpaper.
+# @NAME@: match the desktop palette and wallpaper.
 desktop-image: "background.png"
 desktop-image-scale-method: "crop"
-desktop-color: "#090c14"
+desktop-color: "@BG@"
 title-text: ""
 message-font: "JetBrains Mono Regular 18"
-message-color: "#c5cbd6"
-message-bg-color: "#090c14"
+message-color: "@TEXT@"
+message-bg-color: "@BG@"
 terminal-font: "JetBrains Mono Regular 18"
 
 + label {
@@ -15,7 +15,7 @@ terminal-font: "JetBrains Mono Regular 18"
   height = 50
   text = "Z E P H Y R U S"
   font = "JetBrains Mono Regular 36"
-  color = "#8aafd0"
+  color = "@ACCENT@"
 }
 
 + label {
@@ -23,9 +23,9 @@ terminal-font: "JetBrains Mono Regular 18"
   top = 13%+60
   width = 76%
   height = 28
-  text = "N I X O S   /   M I D N I G H T   B L U E"
+  text = "N I X O S   /   @SPACED_NAME@"
   font = "JetBrains Mono Regular 18"
-  color = "#ada0d5"
+  color = "@SECONDARY@"
 }
 
 + boot_menu {
@@ -34,9 +34,9 @@ terminal-font: "JetBrains Mono Regular 18"
   width = 76%
   height = 38%
   item_font = "JetBrains Mono Regular 24"
-  item_color = "#8a98aa"
+  item_color = "@SUBTEXT@"
   selected_item_font = "JetBrains Mono Regular 24"
-  selected_item_color = "#ecf0f6"
+  selected_item_color = "@BRIGHT@"
   item_height = 44
   item_padding = 8
   item_spacing = 6
@@ -54,7 +54,7 @@ terminal-font: "JetBrains Mono Regular 18"
   height = 28
   text = "Starting in %d seconds"
   font = "JetBrains Mono Regular 18"
-  color = "#8aafd0"
+  color = "@ACCENT@"
 }
 
 + label {
@@ -64,5 +64,5 @@ terminal-font: "JetBrains Mono Regular 18"
   height = 28
   text = "Up / Down  select    Enter  boot    e  edit    c  console"
   font = "JetBrains Mono Regular 18"
-  color = "#c5cbd6"
+  color = "@TEXT@"
 }
