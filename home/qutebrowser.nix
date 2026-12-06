@@ -63,21 +63,7 @@ in
       tabs = {
         position = "top";
         show = "multiple";
-        padding = {
-          top = 6;
-          bottom = 6;
-          left = 10;
-          right = 10;
-        };
-        indicator = {
-          width = 3;
-          padding = {
-            top = 0;
-            bottom = 0;
-            left = 0;
-            right = 6;
-          };
-        };
+        indicator.width = 3;
         title = {
           format = "{audio}{index}: {current_title}";
           format_pinned = "{audio}{index}";
@@ -89,12 +75,6 @@ in
       statusbar = {
         show = "always";
         position = "bottom";
-        padding = {
-          top = 5;
-          bottom = 5;
-          left = 10;
-          right = 10;
-        };
         widgets = [
           "keypress"
           "url"
@@ -107,12 +87,6 @@ in
       hints = {
         radius = 0;
         uppercase = true;
-        padding = {
-          top = 2;
-          bottom = 2;
-          left = 5;
-          right = 5;
-        };
       };
 
       completion = {
@@ -149,6 +123,19 @@ in
     extraConfig = ''
       import os
       from pathlib import Path
+
+      # Dict-valued options must be set as Python dicts rather than flattened keys.
+      c.tabs.padding = {"top": 6, "bottom": 6, "left": 10, "right": 10}
+      c.tabs.indicator.padding = {"top": 0, "bottom": 0, "left": 0, "right": 6}
+      c.statusbar.padding = {"top": 5, "bottom": 5, "left": 10, "right": 10}
+      c.hints.padding = {"top": 2, "bottom": 2, "left": 5, "right": 5}
+
+      # Documented Qutebrowser workaround for Google sign-in rejecting QtWebEngine's UA.
+      config.set(
+          "content.headers.user_agent",
+          "Mozilla/5.0 ({os_info}; rv:135.0) Gecko/20100101 Firefox/135.0",
+          "https://accounts.google.com/*",
+      )
 
       _theme_file = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "desktop-theme" / "qutebrowser.py"
       if _theme_file.exists():
