@@ -1,52 +1,194 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  userPkgs,
+  ...
+}:
 let
-  python = pkgs.python3.withPackages (p: [ p.pygobject3 ]);
-  installerSource = pkgs.replaceVars ./updates/install.py {
-    nixEnv = "${pkgs.nix}/bin/nix-env";
-  };
-  installer = pkgs.writeShellApplication {
-    name = "os-update-install";
-    runtimeInputs = [ pkgs.python3 pkgs.systemd ];
+  flakeDir = "${config.home.homeDirectory}/malik-nix-config";
+  host = "zephyrus";
+
+  osUpdate = pkgs.writeShellApplication {
+    name = "os-update";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.git
+      pkgs.nh
+      pkgs.systemd
+      pkgs.util-linux
+      userPkgs.kitty
+    ];
     text = ''
-      exec systemd-inhibit --what=shutdown:sleep --mode=block \
-        --who="OS Updates" --why="Installing a NixOS boot generation" \
-        python3 ${installerSource} "$@"
-    '';
-  };
-  settings = pkgs.writeText "os-update-settings.json" (builtins.toJSON {
-    source = "${config.home.homeDirectory}/malik-nix-config";
-    host = "zephyrus";
-    nix = "${pkgs.nix}/bin/nix";
-    pkexec = "/run/wrappers/bin/pkexec";
-    installer = "${installer}/bin/os-update-install";
-    systemctl = "${pkgs.systemd}/bin/systemctl";
-  });
-  updater = pkgs.stdenvNoCC.mkDerivation {
-    pname = "os-update";
-    version = "1.0";
-    dontUnpack = true;
-    nativeBuildInputs = [ pkgs.wrapGAppsHook3 pkgs.makeWrapper pkgs.gobject-introspection ];
-    buildInputs = [ pkgs.gtk3 ];
-    installPhase = ''
-      mkdir -p "$out/bin" "$out/lib/os-update"
-      cp ${./updates/app.py} "$out/lib/os-update/app.py"
-      cp ${./updates/backend.py} "$out/lib/os-update/backend.py"
-      makeWrapper ${python}/bin/python3 "$out/bin/os-update" \
-        --add-flags "$out/lib/os-update/app.py --config ${settings}"
-      mkdir -p "$out/share/applications"
-      cat > "$out/share/applications/os-update.desktop" <<EOF
-      [Desktop Entry]
-      Type=Application
-      Name=OS Updates
-      Comment=Build, review, and install NixOS updates for the next boot
-      Exec=$out/bin/os-update
-      Icon=system-software-update
-      Terminal=false
-      Categories=System;Settings;
-      EOF
+      flake_dir=${pkgs.lib.escapeShellArg flakeDir}
+      host=${pkgs.lib.escapeShellArg host}
+      state_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/os-update"
+
+      in_window=0
+      force_window=0
+      args=()
+      for arg in "$@"; do
+        case "$arg" in
+          --window) force_window=1 ;;
+          --in-window) in_window=1 ;;
+          *) args+=("$arg") ;;
+        esac
+      done
+
+      if (( force_window )) || [[ ! -t 0 || ! -t 1 ]]; then
+        exec kitty --class os-update --title "OS Updates" -- "$0" --in-window "''${args[@]}"
+      fi
+
+      bold=$'\033[1m'
+      dim=$'\033[2m'
+      accent=$'\033[1;35m'
+      blue=$'\033[34m'
+      green=$'\033[32m'
+      yellow=$'\033[33m'
+      red=$'\033[31m'
+      reset=$'\033[0m'
+
+      pause_if_window() {
+        if (( in_window )); then
+          printf '\n%sPress Enter to close…%s' "$dim" "$reset"
+          read -r _ || true
+        fi
+      }
+
+      lock_backup=""
+      # shellcheck disable=SC2329
+      cleanup() {
+        if [[ -n "$lock_backup" && -f "$lock_backup" ]]; then
+          cp -- "$lock_backup" "$flake_dir/flake.lock"
+          rm -f -- "$lock_backup"
+          printf '\n%sRestored previous flake.lock.%s\n' "$yellow" "$reset"
+        fi
+      }
+      trap cleanup EXIT INT TERM
+
+      prompt_reboot() {
+        local booted target answer
+        booted=$(readlink -f /run/booted-system || true)
+        target=$(readlink -f /nix/var/nix/profiles/system || true)
+        if [[ -n "$booted" && -n "$target" && "$booted" != "$target" ]]; then
+          printf '\n%sInstalled for the next boot.%s Restart now? [y/N]: ' "$green" "$reset"
+          read -r answer || true
+          if [[ "$answer" =~ ^[Yy]$ ]]; then
+            systemctl reboot
+          fi
+        fi
+      }
+
+      run_update() {
+        printf '\n%sUpdating flake inputs and building for next boot…%s\n\n' "$blue" "$reset"
+        lock_backup=$(mktemp)
+        cp -- "$flake_dir/flake.lock" "$lock_backup"
+        if nh os boot --ask --update --hostname "$host" "$flake_dir"; then
+          rm -f -- "$lock_backup"
+          lock_backup=""
+          prompt_reboot
+        else
+          return 1
+        fi
+      }
+
+      run_boot() {
+        printf '\n%sBuilding local changes for next boot…%s\n\n' "$blue" "$reset"
+        nh os boot --ask --hostname "$host" "$flake_dir"
+        prompt_reboot
+      }
+
+      run_switch() {
+        printf '\n%sBuilding and switching live…%s\n\n' "$blue" "$reset"
+        nh os switch --ask --hostname "$host" "$flake_dir"
+      }
+
+      run_clean() {
+        printf '\n%sCleaning old NixOS generations…%s\n\n' "$blue" "$reset"
+        nh clean all --keep 5 --ask
+      }
+
+      usage() {
+        printf 'Usage: os-update [update|boot|switch|clean|--window]\n'
+      }
+
+      mkdir -p "$state_dir"
+      exec 9>"$state_dir/os-update.lock"
+      if ! flock -n 9; then
+        printf '%sAnother os-update session is already running.%s\n' "$red" "$reset" >&2
+        pause_if_window
+        exit 1
+      fi
+
+      cmd="''${args[0]:-}"
+      if [[ -z "$cmd" ]]; then
+        printf '%sOS Updates%s  %s(%s — %s)%s\n' "$accent" "$reset" "$dim" "$host" "$flake_dir" "$reset"
+        printf '%s────────────────────────────────────────────────────%s\n' "$dim" "$reset"
+
+        untracked=$(git -C "$flake_dir" ls-files --others --exclude-standard 2>/dev/null | wc -l || echo 0)
+        if (( untracked > 0 )); then
+          printf '%sNote:%s %s untracked file(s) in git (stage with git add -N to include).\n' "$yellow" "$reset" "$untracked"
+        fi
+
+        printf '\n'
+        printf '  %s1)%s Update OS          %sRefresh flake inputs & install for next boot%s\n' "$bold" "$reset" "$dim" "$reset"
+        printf '  %s2)%s Apply local        %sBuild current checkout for next boot%s\n' "$bold" "$reset" "$dim" "$reset"
+        printf '  %s3)%s Switch live        %sApply local changes immediately%s\n' "$bold" "$reset" "$dim" "$reset"
+        printf '  %s4)%s Clean generations  %sPrune old generations (keep 5)%s\n' "$bold" "$reset" "$dim" "$reset"
+        printf '  %sq)%s Quit\n\n' "$bold" "$reset"
+        printf 'Choose [1-4, q]: '
+        read -r choice || exit 0
+        case "$choice" in
+          1) cmd="update" ;;
+          2) cmd="boot" ;;
+          3) cmd="switch" ;;
+          4) cmd="clean" ;;
+          q|Q|"") exit 0 ;;
+          *)
+            printf '%sUnknown option: %s%s\n' "$red" "$choice" "$reset" >&2
+            pause_if_window
+            exit 2
+            ;;
+        esac
+      fi
+
+      status=0
+      case "$cmd" in
+        update) run_update || status=$? ;;
+        boot) run_boot || status=$? ;;
+        switch) run_switch || status=$? ;;
+        clean) run_clean || status=$? ;;
+        -h|--help|help) usage ;;
+        *)
+          usage >&2
+          status=2
+          ;;
+      esac
+
+      if (( status != 0 )); then
+        printf '\n%sOperation did not complete (exit %d).%s\n' "$red" "$status" "$reset" >&2
+      fi
+      pause_if_window
+      exit "$status"
     '';
   };
 in
 {
-  home.packages = [ updater ];
+  programs.nh = {
+    enable = true;
+    flake = flakeDir;
+  };
+
+  home.packages = [ osUpdate ];
+
+  xdg.desktopEntries.os-update = {
+    name = "OS Updates";
+    comment = "Update, review, and apply NixOS generations";
+    exec = "${osUpdate}/bin/os-update --window";
+    icon = "system-software-update";
+    terminal = false;
+    categories = [
+      "System"
+      "Settings"
+    ];
+  };
 }

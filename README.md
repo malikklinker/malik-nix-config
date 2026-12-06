@@ -78,37 +78,24 @@ The boot menu palette is fixed at build time; `theme-set` changes the desktop.
 ## OS updates
 
 Open Quickshell's **power menu → OS Updates…**, launch **OS Updates** from Walker,
-or run `os-update`. **Apply local changes** builds this
-checkout with its existing package pins, including new and uncommitted files.
-**Prepare OS update** refreshes all flake inputs in a separate snapshot before
-building. The live log shows each phase and a package comparison with the booted
-system. Neither action installs anything by itself.
+or run `os-update` in a terminal. Under the hood it uses `nh` (with `nix-output-monitor`
+progress and package diffs) inside Kitty, so it follows the active `theme-set`
+palette live, including `void-amethyst` and `midnight-blue`.
 
-After reviewing the build, select **Install for next boot** and authenticate in
-the administrator dialog. Installation uses the already-built snapshot; it does
-not restart the current desktop or display manager. The updater then asks whether
-to restart now or later. Save your work before accepting. Older boot generations
-remain available in GRUB; a failed bootloader installation attempts to restore
-the previous boot profile and bootloader configuration.
+Available actions (from the interactive menu or as subcommands):
 
-Successful input updates copy the new `flake.lock` back into this checkout only
-if its original lock has not changed, with a backup at
-`~/.local/state/os-update/flake.lock.before-update`. Builds, their GC roots,
-prepared locks, and the log are kept under `~/.local/state/os-update/`; the latest
-candidate can be installed after reopening the app. A failed build leaves the
-checkout's pins and previously prepared candidate intact. These are manual
-updates; there is no background schedule or automatic reboot.
+- `os-update update`: refreshes flake inputs, shows build progress and package
+  changes, asks before installing for the next boot, and restores `flake.lock` if
+  the build fails or is cancelled.
+- `os-update boot`: builds local changes for the next boot without touching
+  `flake.lock`.
+- `os-update switch`: builds and switches the running system immediately for
+  quick config tweaks.
+- `os-update clean`: prunes old NixOS generations (keeping 5).
 
-**Preview login screen** opens the installed SDDM theme in test mode; close that
-window to return to your desktop. SDDM loads the theme through an immutable store
-path so new revisions cannot reuse bytecode cached for the previous revision's
-`/run/current-system` URL. This matters because Nix store files have normalized
-timestamps, which can otherwise let Qt display old QML after a rebuild.
-
-The updater is initially available through the user Nix profile. After booting
-the generation that installs it through Home Manager, remove that temporary copy
-with `nix profile remove os-update`. Configuration lives in `home/updates.nix`,
-with the application and failure-recovery checks in `home/updates/`.
+`programs.nh` is also configured with `NH_FLAKE` pointing at this checkout, so
+`nh os boot`, `nh os switch`, and `nh clean` work directly from any shell.
+Configuration lives in `home/updates.nix`.
 
 ## Stable system, current user tools
 
@@ -151,6 +138,22 @@ icon grid, and a menu button instead of the menu bar (Alt reveals it).
 The initial live install uses the user Nix profile. After applying the system
 configuration, remove those temporary copies with
 `nix profile remove thunar-with-plugins file-roller tumbler papirus-icon-theme theme-set`.
+
+## Google Antigravity
+
+Antigravity App, CLI, and IDE are included in Home Manager. They use the separate
+`nixpkgs-antigravity` unstable input; `packages/antigravity.nix` pins newer official
+App/CLI archives when nixpkgs lags upstream. Update that input and review those
+overrides to upgrade Antigravity independently of other tools.
+
+Launch **Antigravity** (`antigravity`) or **Antigravity IDE** (`antigravity-ide`)
+from Walker, or run `agy` for the CLI, then sign in with your Google account.
+Application updates come through Nix.
+
+The initial live install uses the user Nix profile so it is available without a
+system rebuild. After a successful `nixos-rebuild switch` installs the Home
+Manager packages, remove the duplicates with
+`nix profile remove antigravity-hub antigravity-cli antigravity-ide`.
 
 ## Zoom
 
@@ -350,7 +353,7 @@ status line with mode colors, relative line numbers, soft wrapping, and subtle
 indent guides. Warnings and errors appear beneath the cursor's line;
 buffer tabs and inlay hints are disabled.
 
-Nix, Python (Pyright + Ruff), Fortran, C/C++, Rust, Lua, LaTeX, Markdown,
+Nix, Python (ty + Ruff), Fortran, C/C++, Rust, Lua, LaTeX, Markdown,
 and TOML use the Nix-managed language tools. Format on save is disabled;
 use `:format` when wanted. Space f opens files, Space b switches buffers,
 Space / searches the project, Space k shows hover documentation, Space a
@@ -359,10 +362,24 @@ acting on it; use `hx --tutor` to learn its editing model.
 Settings live in `home/helix.nix`; palette generation lives in
 `home/theme/theme_set.py`.
 
+Helix includes the local `patches/helix-auto-reload.patch`: `editor.auto-reload`
+checks open files once per second and reloads externally changed files when
+their buffers have no unsaved edits. This works while Helix stays focused,
+including file replacements made by formatters or coding agents. Reloads use
+Helix's regular undo history and notify language servers. Unsaved edits and
+undone reloads are preserved; deleted files stay open until recreated. Changes
+are detected from file modification times, so tools that preserve timestamps
+may require `:reload`. To disable this behavior, set `auto-reload = false`.
+The patch is for Helix 25.07.1; review it when upgrading Helix. Verify a build
+with `python3 home/helix/test_auto_reload.py /path/to/hx`.
+
 The initial live installation uses the user Nix profile. After a successful
 system switch installs the Home Manager configuration, remove the duplicate
 package with `nix profile remove helix` and the temporary configuration GC root
-`~/.local/state/helix-desktop-config`. The temporary `theme-set` profile package
+`~/.local/state/helix-desktop-config`. The custom auto-reload installation uses
+`~/.local/state/helix-auto-reload-config` as its temporary configuration GC root;
+remove it after Home Manager takes over the updated configuration.
+The temporary `theme-set` profile package
 can also be removed once Home Manager supplies the updated theme integration.
 
 ## Neovim development tools

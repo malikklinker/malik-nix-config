@@ -178,7 +178,7 @@ PanelWindow {
                     powerMenu.visible = false
                     powerMenu.confirmAction = ""
                   } else if (actionButton.modelData === "OS Updates…") {
-                    Quickshell.execDetached(["os-update"])
+                    Quickshell.execDetached(["os-update", "--window"])
                     powerMenu.visible = false
                   } else if (actionButton.modelData === "Restart…") {
                     powerMenu.confirmAction = "Restart"
