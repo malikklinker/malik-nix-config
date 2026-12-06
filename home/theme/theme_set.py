@@ -56,6 +56,9 @@ def reload_apps(theme, assets):
                 os.kill(int(pid), signal.SIGUSR1)
             except ProcessLookupError:
                 pass
+    qute = run(["pgrep", "-u", str(os.getuid()), "-f", "qutebrowser"])
+    if qute and qute.returncode == 0:
+        run(["qutebrowser", "--nowindow", ":config-source"])
 
 
 def blend_hex(base, tint, alpha):
@@ -433,6 +436,134 @@ def fastfetch_config(theme, assets):
     }
 
 
+def qutebrowser_theme(theme):
+    """Qutebrowser palette synchronized with the active desktop theme."""
+    c, p = theme["colors"], theme["palette"]
+    bg = c["background"]
+    surface = c["surface"]
+    overlay = c["overlay"]
+    muted = c["muted"]
+    subtext = c["subtext"]
+    text = c["text"]
+    accent = c["accent"]
+    secondary = c["secondary"]
+    red = c["red"]
+    yellow = c["yellow"]
+    green = p["base0B"]
+    cyan = p["base0C"]
+    scheme = "dark" if theme["variant"] == "dark" else "light"
+
+    settings = {
+        # Completion menu
+        "colors.completion.fg": [text, subtext, muted],
+        "colors.completion.odd.bg": bg,
+        "colors.completion.even.bg": surface,
+        "colors.completion.category.fg": accent,
+        "colors.completion.category.bg": bg,
+        "colors.completion.category.border.top": overlay,
+        "colors.completion.category.border.bottom": overlay,
+        "colors.completion.item.selected.fg": text,
+        "colors.completion.item.selected.bg": overlay,
+        "colors.completion.item.selected.border.top": accent,
+        "colors.completion.item.selected.border.bottom": accent,
+        "colors.completion.item.selected.match.fg": accent,
+        "colors.completion.match.fg": accent,
+        "colors.completion.scrollbar.fg": accent,
+        "colors.completion.scrollbar.bg": bg,
+        # Context menu
+        "colors.contextmenu.menu.bg": surface,
+        "colors.contextmenu.menu.fg": text,
+        "colors.contextmenu.selected.bg": overlay,
+        "colors.contextmenu.selected.fg": accent,
+        "colors.contextmenu.disabled.fg": muted,
+        # Downloads
+        "colors.downloads.bar.bg": bg,
+        "colors.downloads.start.fg": bg,
+        "colors.downloads.start.bg": secondary,
+        "colors.downloads.stop.fg": bg,
+        "colors.downloads.stop.bg": green,
+        "colors.downloads.error.fg": bg,
+        "colors.downloads.error.bg": red,
+        # Hints (0-radius razor-sharp tags)
+        "colors.hints.fg": bg,
+        "colors.hints.bg": accent,
+        "colors.hints.match.fg": surface,
+        "hints.border": f"1px solid {overlay}",
+        # Keyhint
+        "colors.keyhint.fg": text,
+        "colors.keyhint.suffix.fg": accent,
+        "colors.keyhint.bg": surface,
+        # Messages
+        "colors.messages.error.fg": bg,
+        "colors.messages.error.bg": red,
+        "colors.messages.error.border": red,
+        "colors.messages.warning.fg": bg,
+        "colors.messages.warning.bg": yellow,
+        "colors.messages.warning.border": yellow,
+        "colors.messages.info.fg": text,
+        "colors.messages.info.bg": surface,
+        "colors.messages.info.border": overlay,
+        # Prompts
+        "colors.prompts.fg": text,
+        "colors.prompts.bg": surface,
+        "colors.prompts.border": f"2px solid {accent}",
+        "colors.prompts.selected.bg": overlay,
+        "colors.prompts.selected.fg": accent,
+        # Statusbar
+        "colors.statusbar.normal.fg": text,
+        "colors.statusbar.normal.bg": bg,
+        "colors.statusbar.insert.fg": bg,
+        "colors.statusbar.insert.bg": green,
+        "colors.statusbar.passthrough.fg": bg,
+        "colors.statusbar.passthrough.bg": secondary,
+        "colors.statusbar.private.fg": text,
+        "colors.statusbar.private.bg": overlay,
+        "colors.statusbar.command.fg": text,
+        "colors.statusbar.command.bg": surface,
+        "colors.statusbar.command.private.fg": text,
+        "colors.statusbar.command.private.bg": overlay,
+        "colors.statusbar.caret.fg": bg,
+        "colors.statusbar.caret.bg": accent,
+        "colors.statusbar.caret.selection.fg": bg,
+        "colors.statusbar.caret.selection.bg": secondary,
+        "colors.statusbar.progress.bg": accent,
+        "colors.statusbar.url.fg": text,
+        "colors.statusbar.url.error.fg": red,
+        "colors.statusbar.url.hover.fg": cyan,
+        "colors.statusbar.url.success.http.fg": yellow,
+        "colors.statusbar.url.success.https.fg": green,
+        "colors.statusbar.url.warn.fg": yellow,
+        # Tabs
+        "colors.tabs.bar.bg": bg,
+        "colors.tabs.indicator.start": secondary,
+        "colors.tabs.indicator.stop": accent,
+        "colors.tabs.indicator.error": red,
+        "colors.tabs.odd.fg": subtext,
+        "colors.tabs.odd.bg": bg,
+        "colors.tabs.even.fg": subtext,
+        "colors.tabs.even.bg": bg,
+        "colors.tabs.selected.odd.fg": text,
+        "colors.tabs.selected.odd.bg": surface,
+        "colors.tabs.selected.even.fg": text,
+        "colors.tabs.selected.even.bg": surface,
+        "colors.tabs.pinned.odd.fg": subtext,
+        "colors.tabs.pinned.odd.bg": surface,
+        "colors.tabs.pinned.even.fg": subtext,
+        "colors.tabs.pinned.even.bg": surface,
+        "colors.tabs.pinned.selected.odd.fg": accent,
+        "colors.tabs.pinned.selected.odd.bg": overlay,
+        "colors.tabs.pinned.selected.even.fg": accent,
+        "colors.tabs.pinned.selected.even.bg": overlay,
+        # Webpage
+        "colors.webpage.bg": bg,
+        "colors.webpage.preferred_color_scheme": scheme,
+    }
+    lines = [f"# Generated by theme-set for {theme['name']}"]
+    for key, value in settings.items():
+        lines.append(f"c.{key} = {value!r}")
+    return "\n".join(lines) + "\n"
+
+
 def apply_theme(theme, state, assets):
     palette, colors = theme["palette"], theme["colors"]
     if not all(re.fullmatch(r"#[0-9a-fA-F]{6}", value) for value in palette.values()):
@@ -499,6 +630,12 @@ def apply_theme(theme, state, assets):
     vivaldi_css = vivaldi_css.replace("@VARIANT@", theme["variant"])
     vivaldi_base = (assets / "vivaldi-base.css").read_text()
     atomic_write(state / "vivaldi/desktop.css", vivaldi_base + "\n" + vivaldi_css)
+    atomic_write(state / "qutebrowser.py", qutebrowser_theme(theme))
+    qute_html = (assets / "qutebrowser-startpage.html.in").read_text()
+    for role, value in colors.items():
+        qute_html = qute_html.replace("@" + role.upper() + "@", value)
+    qute_html = qute_html.replace("@THEME_NAME@", theme["name"])
+    atomic_write(state / "qutebrowser-startpage.html", qute_html)
     atomic_write(
         state / "mako.conf",
         "\n".join(

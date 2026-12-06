@@ -9,6 +9,7 @@ let
   unstableNames = [
     # Desktop apps, editors, terminal, and launchers.
     "vivaldi"
+    "qutebrowser"
     "zed-editor"
     "helix"
     "neovim"

@@ -14,6 +14,7 @@ let
     cp ${./theme/pear.css.in} "$out/pear.css.in"
     cp ${./theme/vivaldi.css.in} "$out/vivaldi.css.in"
     cp ${./theme/thunar.css.in} "$out/thunar.css.in"
+    cp ${./theme/qutebrowser-startpage.html.in} "$out/qutebrowser-startpage.html.in"
     cp ${./vivaldi/desktop.css} "$out/vivaldi-base.css"
     mkdir -p "$out/wallpapers" "$out/fastfetch"
     cp ${./wallpapers/midnight-blue.png} "$out/wallpapers/midnight-blue.png"
