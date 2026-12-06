@@ -8,6 +8,8 @@ vim.opt.foldcolumn = "0"
 vim.opt.list = false
 vim.opt.showtabline = 0
 vim.g.autoformat = false
+vim.g.lazyvim_python_lsp = "ty"
+vim.g.lazyvim_python_ruff = "ruff"
 
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"

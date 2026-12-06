@@ -5,7 +5,11 @@ in
 {
   programs.helix = {
     enable = true;
-    package = pkgs.helix;
+    package = pkgs.helix.override {
+      helix-unwrapped = pkgs.helix-unwrapped.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ../patches/helix-auto-reload.patch ];
+      });
+    };
     settings = {
       theme = "desktop";
       editor = {
@@ -15,6 +19,7 @@ in
         bufferline = "never";
         true-color = true;
         auto-format = false;
+        auto-reload = true;
         completion-trigger-len = 2;
         popup-border = "all";
         gutters = [
@@ -59,7 +64,7 @@ in
         };
         inline-diagnostics.cursor-line = "warning";
         end-of-line-diagnostics = "disable";
-        indent-guides.render = true;
+        indent-guides.render = false;
         whitespace.render = "none";
         file-picker.hidden = false;
         soft-wrap.enable = true;
@@ -78,9 +83,9 @@ in
     languages = {
       language-server = {
         nil.command = "${pkgs.nil}/bin/nil";
-        pyright = {
-          command = "${pkgs.pyright}/bin/pyright-langserver";
-          args = [ "--stdio" ];
+        ty = {
+          command = "${pkgs.ty}/bin/ty";
+          args = [ "server" ];
         };
         ruff = {
           command = "${pkgs.ruff}/bin/ruff";
@@ -91,6 +96,13 @@ in
         rust-analyzer.command = "${pkgs.rust-analyzer}/bin/rust-analyzer";
         lua-language-server.command = "${pkgs.lua-language-server}/bin/lua-language-server";
         texlab.command = "${pkgs.texlab}/bin/texlab";
+        tinymist = {
+          command = "${pkgs.tinymist}/bin/tinymist";
+          config = {
+            exportPdf = "onSave";
+            formatterMode = "typstyle";
+          };
+        };
         marksman.command = "${pkgs.marksman}/bin/marksman";
         taplo.command = "${pkgs.taplo}/bin/taplo";
       };
@@ -103,7 +115,7 @@ in
         {
           name = "python";
           language-servers = [
-            "pyright"
+            "ty"
             "ruff"
           ];
           formatter = {
@@ -142,6 +154,11 @@ in
         {
           name = "latex";
           language-servers = [ "texlab" ];
+        }
+        {
+          name = "typst";
+          language-servers = [ "tinymist" ];
+          formatter.command = "${pkgs.typstyle}/bin/typstyle";
         }
         {
           name = "markdown";

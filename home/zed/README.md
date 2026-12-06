@@ -5,22 +5,40 @@ keymaps. The shared desktop theme adapter generates `desktop-theme/zed.json`,
 linked into Zed as the Desktop theme. Restart Zed if a palette change is not
 reflected immediately.
 
-Vim normal-mode shortcuts:
+The layout follows the Helix setup: relative line numbers, soft wrapping, subtle
+indent guides, no cursor-line highlight or buffer tabs, and no inlay hints or
+inline Git blame. Errors and warnings use Zed's default display.
+Formatting is manual.
+
+Helix mode provides selection-first editing, `v` to extend selections, `s` to
+select regex matches, and `m i` / `m a` text objects. It is still an incomplete
+emulation of Helix. Yank/delete/paste use internal registers; Space y / Space p
+use the system clipboard. Normal/select-mode shortcuts:
 
 | Keys | Action |
 | --- | --- |
-| Space Space / Space f f | Find file |
-| Space s g | Search project (editable multibuffer) |
+| Space f / Space Space | Find file |
+| Space / | Search project (editable multibuffer) |
 | Space e | Focus project tree |
-| Space b b | Switch buffer |
-| Space c a / c r / c f | Code actions / rename / format |
+| Space b | Switch buffer |
+| Space k | Hover documentation |
+| Space a / Space r / Space = | Code actions / rename / format |
+| Space s / Space Shift-s | File / project symbols |
+| Space d | Next diagnostic |
+| Space w (normal mode) | Save |
+| Space q | Close active buffer (prompts for unsaved changes) |
 | Space x x | Project diagnostics |
 | Space g g | Git panel |
 | Space z | Centered layout |
 
 Launch with `zeditor /path/to/project`. New projects open in Restricted Mode;
 trust your project through that indicator to enable language servers and tasks.
-Nix, Rust, and C/C++ language servers use Nix store binaries.
+Nix, Python (ty + Ruff), Fortran, C/C++, Rust, Lua, LaTeX, Markdown,
+and TOML language servers use Nix store binaries, matching Helix. Nixfmt, Ruff,
+StyLua, and fprettify provide explicit formatting for their languages. LaTeX
+and Markdown support installs through the LaTeX and Marksman extensions;
+TOML explicitly selects Taplo. Use Ctrl-w for pane navigation/splits; Space w
+is reserved for saving, as in the Helix configuration.
 
 ## Fortran
 
@@ -35,9 +53,9 @@ diagnostics, and experimental code actions. Configure project source/include
 paths and preprocessor definitions in `.fortlsrc` when needed. It does not replace
 compiler diagnostics.
 
-- `gs`: file symbols; `Ctrl+Shift+B`: outline panel.
-- `gd`, `gA`, `cd`: definition, references, rename (stock Vim bindings).
-- `Ctrl+Shift+I` or `Space c f`: format with fprettify, two-space indentation.
+- `Space s`: file symbols; `Ctrl+Shift+B`: outline panel.
+- `gd`, `gr`, `Space r`: definition, references, rename.
+- `Ctrl+Shift+I` or `Space =`: format with fprettify, two-space indentation.
   Formatting is manual because fprettify targets modern free-form Fortran.
 - `Alt+Shift+T`: task picker; search for `Fortran:`. `Alt+T` reruns the last task.
 - Snippets: `program`, `module`, `subroutine`, `function`, `dtype`, `doloop`,
@@ -57,12 +75,12 @@ when rebasing it. No debugger adapter is added by this configuration.
 
 ## Python environments
 
-Select the scientific system Python environment with `toolchain: select`
-in the command palette for coursework using NumPy, Matplotlib, SciPy, pandas,
-or SymPy. Zed also discovers Python environments used by desktop services;
-those may have a newer Python version but do not contain scientific packages.
-The selection is saved per project and configures both Python tasks and import
-resolution. For projects with their own virtual environment, select that instead.
+Zed runs `ty` and `ruff` from the Nix store with `basedpyright` and `pyright`
+disabled. `ty` automatically discovers project virtual environments (such as
+`.venv` created by `uv`) and falls back to the system Python environment
+(`/run/current-system/sw/bin/python3`, which includes NumPy, Matplotlib, SciPy,
+pandas, and SymPy). Override the active environment per project via
+`pyproject.toml` (`[tool.ty.environment]`) or Zed's `toolchain: select` picker.
 
 `icons.nix` pins the Material icon theme with all file and folder icons recolored
 to the desktop's muted blue-gray (`#8a98aa`). Shapes and transparency are retained.

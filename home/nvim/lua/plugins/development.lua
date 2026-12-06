@@ -30,9 +30,18 @@ return {
         yamlls = { mason = false, cmd = { "@yamlLanguageServer@", "--stdio" } },
         bashls = { mason = false, cmd = { "@bashLanguageServer@", "start" } },
         nil_ls = { mason = false, cmd = { "@nil@" } },
-        pyright = { mason = false, cmd = { "@pyright@", "--stdio" } },
+        pyright = { enabled = false, mason = false },
+        ty = { mason = false, cmd = { "@ty@", "server" } },
         ruff = { mason = false, cmd = { "@ruff@", "server" } },
         texlab = { mason = false, cmd = { "@texlab@" } },
+        tinymist = {
+          mason = false,
+          cmd = { "@tinymist@" },
+          settings = {
+            exportPdf = "onSave",
+            formatterMode = "typstyle",
+          },
+        },
         marksman = { mason = false, cmd = { "@marksman@", "server" } },
       },
     },
@@ -73,7 +82,7 @@ return {
       highlight = { disable = { "fortran" } },
       -- Incomplete program units can also lose their body indentation.
       indent = { disable = { "fortran" } },
-      ensure_installed = { "fortran", "c", "cpp", "rust", "lua", "cmake", "make", "toml", "json", "yaml", "bash" },
+      ensure_installed = { "fortran", "c", "cpp", "rust", "lua", "cmake", "make", "toml", "json", "yaml", "bash", "typst" },
     },
   },
   {
@@ -85,12 +94,24 @@ return {
         cpp = { "clang_format" },
         rust = { "rustfmt" },
         cmake = { "cmake_format" },
+        typst = { "typstyle" },
       },
       formatters = {
         fprettify = { command = "@fprettify@" },
         clang_format = { command = "@clangFormat@" },
         rustfmt = { command = "@rustfmt@" },
         cmake_format = { command = "@cmakeFormat@" },
+        typstyle = { command = "@typstyle@" },
+      },
+    },
+  },
+  {
+    "chomosuke/typst-preview.nvim",
+    ft = "typst",
+    version = "1.*",
+    opts = {
+      dependencies_bin = {
+        tinymist = "@tinymist@",
       },
     },
   },

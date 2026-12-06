@@ -1,0 +1,112 @@
+--- a/helix-term/src/application.rs
++++ b/helix-term/src/application.rs
+@@ -297,6 +297,8 @@
+     where
+         S: Stream<Item = std::io::Result<crossterm::event::Event>> + Unpin,
+     {
++        let mut reload_timer = tokio::time::interval(std::time::Duration::from_secs(1));
++        reload_timer.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+         loop {
+             if self.editor.should_close() {
+                 return false;
+@@ -333,6 +335,11 @@
+                 Some(callback) = self.jobs.wait_futures.next() => {
+                     self.jobs.handle_callback(&mut self.editor, &mut self.compositor, callback);
+                     self.render().await;
++                }
++                _ = reload_timer.tick(), if self.editor.config().auto_reload => {
++                    if self.auto_reload_documents() {
++                        self.render().await;
++                    }
+                 }
+                 event = self.editor.wait_event() => {
+                     let _idle_handled = self.handle_editor_event(event).await;
+@@ -529,6 +536,51 @@
+         }
+ 
+         true
++    }
++
++    /// Reload clean buffers only; local edits (including undo) always win.
++    fn auto_reload_documents(&mut self) -> bool {
++        let scrolloff = self.editor.config().scrolloff;
++        let fallback_view = self.editor.tree.focus;
++        let docs: Vec<_> = self
++            .editor
++            .documents_mut()
++            .filter(|doc| !doc.is_modified() && doc.is_externally_modified())
++            .map(|doc| {
++                let mut views: Vec<_> = doc.selections().keys().copied().collect();
++                if views.is_empty() {
++                    doc.ensure_view_init(fallback_view);
++                    views.push(fallback_view);
++                }
++                (doc.id(), views)
++            })
++            .collect();
++        let mut changed = false;
++        for (id, views) in docs {
++            let doc = doc_mut!(self.editor, &id);
++            let view = view_mut!(self.editor, views[0]);
++            view.sync_changes(doc);
++            // Use the normal reload transaction to preserve undo, selections,
++            // syntax, diagnostics, and LSP document-change notifications.
++            if let Err(error) = doc.reload(view, &self.editor.diff_providers) {
++                log::warn!("Auto reload failed: {}", error);
++                continue;
++            }
++            if let Some(path) = doc.path() {
++                self.editor
++                    .language_servers
++                    .file_event_handler
++                    .file_changed(path.clone());
++            }
++            for view_id in views {
++                let view = view_mut!(self.editor, view_id);
++                if view.doc == id {
++                    view.ensure_cursor_in_view(doc, scrolloff);
++                }
++            }
++            changed = true;
++        }
++        changed
+     }
+ 
+     pub async fn handle_idle_timeout(&mut self) {
+--- a/helix-view/src/document.rs
++++ b/helix-view/src/document.rs
+@@ -1200,6 +1200,15 @@
+         };
+     }
+ 
++    /// Whether an existing regular file changed since the last load/save.
++    pub fn is_externally_modified(&self) -> bool {
++        self.path()
++            .and_then(|path| path.metadata().ok())
++            .filter(|metadata| metadata.is_file())
++            .and_then(|metadata| metadata.modified().ok())
++            .is_some_and(|modified| modified != self.last_saved_time)
++    }
++
+     // Detect if the file is readonly and change the readonly field if necessary (unix only)
+     pub fn detect_readonly(&mut self) {
+         // Allows setting the flag for files the user cannot modify, like root files
+--- a/helix-view/src/editor.rs
++++ b/helix-view/src/editor.rs
+@@ -280,6 +280,8 @@
+     pub path_completion: bool,
+     /// Automatic formatting on save. Defaults to true.
+     pub auto_format: bool,
++    /// Reload externally changed, unmodified buffers every second. Defaults to false.
++    pub auto_reload: bool,
+     /// Default register used for yank/paste. Defaults to '"'
+     pub default_yank_register: char,
+     /// Automatic save on focus lost and/or after delay.
+@@ -994,6 +996,7 @@
+             auto_completion: true,
+             path_completion: true,
+             auto_format: true,
++            auto_reload: false,
+             default_yank_register: '"',
+             auto_save: AutoSave::default(),
+             idle_timeout: Duration::from_millis(250),

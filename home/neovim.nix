@@ -13,14 +13,16 @@ let
     yamlLanguageServer = "${pkgs.yaml-language-server}/bin/yaml-language-server";
     bashLanguageServer = "${pkgs.bash-language-server}/bin/bash-language-server";
     nil = "${pkgs.nil}/bin/nil";
-    pyright = "${pkgs.pyright}/bin/pyright-langserver";
+    ty = "${pkgs.ty}/bin/ty";
     ruff = "${pkgs.ruff}/bin/ruff";
     texlab = "${pkgs.texlab}/bin/texlab";
+    tinymist = "${pkgs.tinymist}/bin/tinymist";
     marksman = "${pkgs.marksman}/bin/marksman";
     fprettify = "${pkgs.fprettify}/bin/fprettify";
     clangFormat = "${pkgs.clang-tools}/bin/clang-format";
     rustfmt = "${pkgs.rustfmt}/bin/rustfmt";
     cmakeFormat = "${pkgs.cmake-format}/bin/cmake-format";
+    typstyle = "${pkgs.typstyle}/bin/typstyle";
   };
 in
 {
