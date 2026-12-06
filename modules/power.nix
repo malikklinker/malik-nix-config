@@ -12,6 +12,11 @@
   };
   # Power off after writing the image instead of relying on firmware sleep.
   systemd.sleep.settings.Sleep.HibernateMode = "shutdown";
+  # Cap service/app stop waits so lingering user scopes cannot stall shutdown for 90s.
+  systemd.settings.Manager.DefaultTimeoutStopSec = "10s";
+  systemd.user.extraConfig = ''
+    DefaultTimeoutStopSec=10s
+  '';
   # Preserve offloaded applications' video memory over hibernation.
   hardware.nvidia.powerManagement.enable = true;
 }

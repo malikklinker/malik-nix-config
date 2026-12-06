@@ -5,6 +5,8 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     # User apps and development tools follow packages/user.nix; NixOS stays stable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Keep Antigravity current independently of other user tools.
+    nixpkgs-antigravity.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";

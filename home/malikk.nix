@@ -12,6 +12,7 @@ let
   # Pin the artwork and hashes so rebuilds keep the same wallpaper collection.
   wallpaperBase = "https://raw.githubusercontent.com/zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/landscapes";
   wallpapers = {
+    amethyst = ./wallpapers/void-amethyst.png;
     midnight = ./wallpapers/midnight-blue.png;
     mountains = pkgs.fetchurl {
       name = "salty-mountains.png";
@@ -30,12 +31,13 @@ let
     };
   };
   wallpaperApp = pkgs.writeShellScriptBin "wallpaper" ''
-    case "''${1:-midnight}" in
-      midnight) image=${wallpapers.midnight} ;;
+    case "''${1:-amethyst}" in
+      amethyst|void-amethyst) image=${wallpapers.amethyst} ;;
+      midnight|midnight-blue) image=${wallpapers.midnight} ;;
       mountains) image=${wallpapers.mountains} ;;
       yosemite) image=${wallpapers.yosemite} ;;
       evening) image=${wallpapers.evening} ;;
-      *) echo "Usage: wallpaper [midnight|mountains|yosemite|evening]" >&2; exit 2 ;;
+      *) echo "Usage: wallpaper [amethyst|midnight|mountains|yosemite|evening]" >&2; exit 2 ;;
     esac
     exec ${unstablePkgs.hyprland}/bin/hyprctl hyprpaper wallpaper ",$image,cover"
   '';
@@ -147,7 +149,7 @@ in
     settings.wallpaper = [
       {
         monitor = "";
-        path = "${wallpapers.midnight}";
+        path = "${config.xdg.stateHome}/desktop-theme/wallpaper.png";
         fit_mode = "cover";
       }
     ];
@@ -188,49 +190,14 @@ in
       cursor_shape = "beam";
       enable_audio_bell = false;
       window_padding_width = 8;
-      background_opacity = "0.94";
+      background_opacity = "0.78";
     };
   };
 
+  # Fastfetch config is generated dynamically per theme by theme-set.
   programs.fastfetch = {
     enable = true;
     package = userPkgs.fastfetch;
-    settings = {
-      logo = {
-        type = "data";
-        source = builtins.readFile ./fastfetch/starry-sky.txt;
-        color = {
-          "1" = "blue";
-          "2" = "magenta";
-          "3" = "white";
-        };
-        padding.right = 2;
-      };
-      display = {
-        separator = " 󰁔 ";
-        color.keys = "blue";
-      };
-      modules = [
-        "title"
-        "separator"
-        "os"
-        "host"
-        "kernel"
-        "uptime"
-        "packages"
-        "shell"
-        "de"
-        "wm"
-        "terminal"
-        "break"
-        "cpu"
-        "gpu"
-        "memory"
-        "disk"
-        "break"
-        "colors"
-      ];
-    };
   };
   home.shellAliases.ff = "fastfetch";
 
@@ -253,6 +220,37 @@ in
 
   services.elephant.enable = true;
   services.elephant.package = userPkgs.elephant;
+
+  xdg.configFile."elephant/websearch.toml".source =
+    (pkgs.formats.toml { }).generate "elephant-websearch.toml" {
+      entries = [
+        {
+          default = true;
+          name = "DuckDuckGo";
+          url = "https://duckduckgo.com/?q=%TERM%";
+        }
+        {
+          name = "Google";
+          url = "https://www.google.com/search?q=%TERM%";
+        }
+        {
+          name = "GitHub";
+          url = "https://github.com/search?q=%TERM%";
+        }
+        {
+          name = "YouTube";
+          url = "https://www.youtube.com/results?search_query=%TERM%";
+        }
+        {
+          name = "NixOS Packages";
+          url = "https://search.nixos.org/packages?channel=unstable&query=%TERM%";
+        }
+        {
+          name = "NixOS Options";
+          url = "https://search.nixos.org/options?channel=unstable&query=%TERM%";
+        }
+      ];
+    };
 
   # Wait for the compositor to publish its display environment before starting
   # launchers, and stop them on logout so the next session gets fresh values.
@@ -304,12 +302,28 @@ in
       force_keyboard_focus = true;
       selection_wrap = true;
       placeholders.default = {
-        input = "Search apps, files, or calculate…";
+        input = "Search apps, files, web, or calculate…";
         list = "No matches";
       };
       placeholders.desktopapplications = {
         input = "Launch an app…";
         list = "No applications found";
+      };
+      placeholders.websearch = {
+        input = "Search the web…";
+        list = "Type to search";
+      };
+      placeholders.clipboard = {
+        input = "Search clipboard…";
+        list = "Clipboard is empty";
+      };
+      placeholders.symbols = {
+        input = "Search symbols & emoji…";
+        list = "No symbols found";
+      };
+      placeholders.bookmarks = {
+        input = "Search bookmarks…";
+        list = "No bookmarks found";
       };
       providers = {
         default = [
@@ -317,6 +331,7 @@ in
           "calc"
           "runner"
           "files"
+          "websearch"
         ];
         empty = [ "desktopapplications" ];
         max_results = 40;
@@ -332,6 +347,26 @@ in
           {
             prefix = "=";
             provider = "calc";
+          }
+          {
+            prefix = "?";
+            provider = "websearch";
+          }
+          {
+            prefix = ":";
+            provider = "clipboard";
+          }
+          {
+            prefix = ".";
+            provider = "symbols";
+          }
+          {
+            prefix = "!";
+            provider = "bookmarks";
+          }
+          {
+            prefix = ";";
+            provider = "providerlist";
           }
         ];
       };
@@ -350,14 +385,18 @@ in
     file-roller
 
     # Coding and terminal basics
+    antigravity-ide
+    antigravity-hub
+    antigravity-cli
     neovim
     git
     ripgrep
     fd
     fzf
     nil
-    pyright
+    ty
     ruff
+    uv
     texlab
     # Prefer GCC for shared commands such as cc and c++.
     (lib.hiPrio gcc)
@@ -377,7 +416,10 @@ in
     zls
     typescript-language-server
 
-    # Math coursework and LaTeX
+    # Math coursework, LaTeX, and Typst
+    typst
+    tinymist
+    typstyle
     texlive.combined.scheme-medium
     texlivePackages.latexmk
     biber

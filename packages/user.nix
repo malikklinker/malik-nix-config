@@ -46,6 +46,7 @@ let
     "zls"
     "nodejs"
     "python3"
+    "uv"
     "openblas"
     "cmake"
     "ninja"
@@ -55,11 +56,14 @@ let
     # Shared editor language servers and formatters.
     "fortls"
     "fprettify"
-    "pyright"
+    "ty"
     "ruff"
     "lua-language-server"
     "typescript-language-server"
     "texlab"
+    "typst"
+    "tinymist"
+    "typstyle"
     "marksman"
     "taplo"
     "nil"
@@ -79,5 +83,6 @@ in
   inherit unstableNames;
   # A shallow selection, not an overlay: stable services and their dependency
   # graphs never get rebuilt against these user-facing toolchains or libraries.
-  packages = pkgs // pkgs.lib.genAttrs unstableNames (name: unstable.${name});
+  packages = pkgs // pkgs.lib.genAttrs unstableNames (name: unstable.${name})
+    // (import ./antigravity.nix { inherit pkgs inputs; });
 }
