@@ -1,4 +1,4 @@
-"""Render hand-tuned monochromatic/analogous OLED glass palettes."""
+"""Render hand-tuned OLED glass palettes using harmonious analogous triads."""
 
 import json
 from pathlib import Path
@@ -13,11 +13,11 @@ PALETTES = {
         "muted": "#594850",
         "subtext": "#99858d",
         "text": "#ebe3e6",
-        "accent": "#e11d48",
-        "tone2": "#fb7185",
-        "tone3": "#f5a3b0",
-        "tone4": "#b84a68",
-        "tone5": "#b89da6",
+        "accent": "#f43f5e",     # keywords: ruby crimson
+        "tone2": "#b678d9",      # functions: dusk plum-violet
+        "tone3": "#fb7185",      # constants/numbers: crisp rose
+        "tone4": "#e295b3",      # types: dusty orchid
+        "tone5": "#8eaec9",      # strings: twilight steel-blue
         "red": "#f43f5e",
         "keyboard": "#e11d48",
     },
@@ -29,12 +29,12 @@ PALETTES = {
         "muted": "#475769",
         "subtext": "#8498ad",
         "text": "#e2eaf2",
-        "accent": "#38bdf8",
-        "tone2": "#7dd3fc",
-        "tone3": "#b6e3fa",
-        "tone4": "#5b8fd9",
-        "tone5": "#94abc2",
-        "red": "#7dd3fc",
+        "accent": "#38bdf8",     # keywords: glacier cyan
+        "tone2": "#818cf8",      # functions: arctic indigo
+        "tone3": "#c084fc",      # constants/numbers: aurora violet
+        "tone4": "#7dd3fc",      # types: ice blue
+        "tone5": "#67c7c2",      # strings: frosted sea-teal
+        "red": "#f43f5e",
         "keyboard": "#38bdf8",
     },
     "violet": {
@@ -45,12 +45,12 @@ PALETTES = {
         "muted": "#50466b",
         "subtext": "#8f84ab",
         "text": "#e6e1f2",
-        "accent": "#a855f7",
-        "tone2": "#c084fc",
-        "tone3": "#d8b4fe",
-        "tone4": "#7c6be6",
-        "tone5": "#a59bc2",
-        "red": "#c084fc",
+        "accent": "#a855f7",     # keywords: deep violet
+        "tone2": "#818cf8",      # functions: indigo-periwinkle
+        "tone3": "#e07bb8",      # constants/numbers: orchid-magenta
+        "tone4": "#c4b5fd",      # types: soft lilac
+        "tone5": "#7bb8d9",      # strings: cool misty blue
+        "red": "#ec6a98",
         "keyboard": "#7c3aed",
     },
     "emerald": {
@@ -61,12 +61,12 @@ PALETTES = {
         "muted": "#445c52",
         "subtext": "#809c90",
         "text": "#e1ede8",
-        "accent": "#10b981",
-        "tone2": "#34d399",
-        "tone3": "#8ce6c3",
-        "tone4": "#2b9e88",
-        "tone5": "#8fb0a2",
-        "red": "#34d399",
+        "accent": "#10b981",     # keywords: deep emerald
+        "tone2": "#58a6d8",      # functions: boreal sky
+        "tone3": "#8c96e8",      # constants/numbers: night indigo
+        "tone4": "#5eead4",      # types: jade-teal
+        "tone5": "#86d4b2",      # strings: soft pine-mint
+        "red": "#ec6a98",
         "keyboard": "#10b981",
     },
     "mono": {
@@ -77,12 +77,12 @@ PALETTES = {
         "muted": "#52525b",
         "subtext": "#8e8e98",
         "text": "#e4e4e7",
-        "accent": "#f4f4f5",
-        "tone2": "#d4d4d8",
-        "tone3": "#a1a1aa",
-        "tone4": "#b8b8c2",
-        "tone5": "#7c7c86",
-        "red": "#d4d4d8",
+        "accent": "#f4f4f5",     # keywords: bright chalk
+        "tone2": "#a5b4c7",      # functions: cool slate-silver
+        "tone3": "#c4b8cf",      # constants/numbers: muted ash-lilac
+        "tone4": "#d4d4d8",      # types: silver
+        "tone5": "#8fa8a8",      # strings: muted stone-teal
+        "red": "#e07088",
         "keyboard": "#d4d4d8",
     },
 }
@@ -96,7 +96,6 @@ def render_all(palette_name, templates_dir, state_dir):
         p = dict(PALETTES["mono"])
         p["name"] = f"Obsidian {palette_name}"
         p["accent"] = palette_name.lower()
-        p["tone2"] = palette_name.lower()
         p["keyboard"] = palette_name.lower()
         slug = "custom"
     else:
