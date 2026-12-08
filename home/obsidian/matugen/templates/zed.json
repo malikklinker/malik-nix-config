@@ -8,7 +8,7 @@
       "appearance": "dark",
       "style": {
         "background.appearance": "blurred",
-        "background": "#020204cc",
+        "background": "#020204b8",
         "editor.background": "#00000000",
         "editor.gutter.background": "#00000000",
         "toolbar.background": "#00000000",
@@ -59,17 +59,28 @@
           }
         ],
         "syntax": {
-          "comment": { "color": "{{colors.outline_variant.default.hex}}", "font_style": "italic" },
+          "comment": { "color": "#5c6070", "font_style": "italic" },
+          "comment.doc": { "color": "#6b7085", "font_style": "italic" },
           "keyword": { "color": "{{colors.primary.default.hex}}" },
-          "function": { "color": "{{colors.primary.default.hex}}" },
-          "type": { "color": "{{colors.secondary.default.hex}}" },
-          "constant": { "color": "{{colors.tertiary.default.hex}}" },
-          "string": { "color": "#67e8f9" },
-          "number": { "color": "{{colors.tertiary.default.hex}}" },
-          "variable": { "color": "{{colors.on_surface.default.hex}}" },
-          "property": { "color": "{{colors.on_surface.default.hex}}" },
-          "operator": { "color": "{{colors.on_surface_variant.default.hex}}" },
-          "punctuation": { "color": "{{colors.on_surface_variant.default.hex}}" }
+          "function": { "color": "#7dd3fc" },
+          "function.method": { "color": "#7dd3fc" },
+          "function.builtin": { "color": "#38bdf8" },
+          "type": { "color": "#c4b5fd" },
+          "constructor": { "color": "#c4b5fd" },
+          "constant": { "color": "#f472b6" },
+          "boolean": { "color": "#f472b6" },
+          "number": { "color": "#f472b6" },
+          "string": { "color": "#5eead4" },
+          "string.escape": { "color": "#99f6e4" },
+          "variable": { "color": "#e4e4ec" },
+          "variable.parameter": { "color": "#cbd5e1" },
+          "variable.special": { "color": "{{colors.primary.default.hex}}" },
+          "property": { "color": "#93c5fd" },
+          "attribute": { "color": "#c4b5fd" },
+          "operator": { "color": "#94a3b8" },
+          "punctuation": { "color": "#71717a" },
+          "punctuation.bracket": { "color": "#94a3b8" },
+          "tag": { "color": "{{colors.primary.default.hex}}" }
         }
       }
     }

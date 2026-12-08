@@ -34,12 +34,11 @@ let
       ghostty = {
         input_path = "${templates}/ghostty.conf";
         output_path = "${state}/ghostty.conf";
-        post_hook = "pkill -USR2 -x ghostty >/dev/null 2>&1 || true";
+        post_hook = "pkill -USR2 -f ghostty >/dev/null 2>&1 || true";
       };
       walker = {
         input_path = "${templates}/walker.css";
         output_path = "${state}/walker.css";
-        post_hook = "systemctl --user try-restart walker.service >/dev/null 2>&1 || true";
       };
       mako = {
         input_path = "${templates}/mako.conf";
@@ -135,7 +134,7 @@ let
         case "$base" in
           obsidian-crimson.*) run_matugen_color "#f43f5e" "scheme-vibrant" ;;
           obsidian-glacier.*) run_matugen_color "#38bdf8" "scheme-vibrant" ;;
-          obsidian-violet.*)  run_matugen_color "#a855f7" "scheme-vibrant" ;;
+          obsidian-violet.*)  run_matugen_color "#8b5cf6" "scheme-vibrant" ;;
           obsidian-emerald.*) run_matugen_color "#10b981" "scheme-vibrant" ;;
           *)
             printf 'image %s\n' "$img" > "$state_dir/last-mode"
@@ -168,7 +167,7 @@ let
           case "$2" in
             crimson) run_matugen_color "#f43f5e" "scheme-vibrant" ;;
             glacier) run_matugen_color "#38bdf8" "scheme-vibrant" ;;
-            violet)  run_matugen_color "#a855f7" "scheme-vibrant" ;;
+            violet)  run_matugen_color "#8b5cf6" "scheme-vibrant" ;;
             emerald) run_matugen_color "#10b981" "scheme-vibrant" ;;
             mono)    run_matugen_color "#e4e4e7" "scheme-monochrome" ;;
             *)       run_matugen_color "$2" "scheme-vibrant" ;;
