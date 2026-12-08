@@ -136,7 +136,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 18
         y: 18
-        text: "Matugen OLED"
+        text: "Obsidian OLED"
         color: Theme.subtext
         font.pixelSize: 11
         font.family: Theme.monoFont
@@ -284,7 +284,7 @@ Rectangle {
         y: 420
         width: parent.width - 36
         elide: Text.ElideRight
-        text: root.statusMessage || "Click any wallpaper for live Matugen + awww transition"
+        text: root.statusMessage || "Click any accent or wallpaper for live update"
         color: root.hasError ? Theme.red : Theme.subtext
         font.pixelSize: 11
         font.family: Theme.uiFont

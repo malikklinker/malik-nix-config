@@ -79,16 +79,15 @@ let
       pkgs.coreutils
       pkgs.findutils
       pkgs.procps
-      pkgs.systemd
+      pkgs.python3
       pkgs.mako
-      userPkgs.matugen
       userPkgs.awww
       userPkgs.quickshell
     ];
     text = ''
       state_dir=${lib.escapeShellArg state}
       wall_dir=${lib.escapeShellArg wallDir}
-      matugen_cfg=${lib.escapeShellArg matugenConfig}
+      templates_dir=${lib.escapeShellArg templates}
       default_wall="$wall_dir/obsidian-crimson.png"
 
       mkdir -p "$state_dir"
@@ -111,41 +110,37 @@ let
         fi
       }
 
-      run_matugen_color() {
-        local hex="$1"
-        local scheme="''${2:-scheme-vibrant}"
-        printf 'color %s %s\n' "$hex" "$scheme" > "$state_dir/last-mode"
-        matugen color hex "$hex" \
-          -c "$matugen_cfg" \
-          -m dark \
-          -t "$scheme" \
-          --contrast 0.30 \
-          --lightness-dark -0.18 \
-          --quiet
+      reload_apps() {
+        [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl reload config-only >/dev/null 2>&1 || true
+        pkill -USR2 -x ".ghostty-wrappe" >/dev/null 2>&1 || pkill -USR2 -x ghostty >/dev/null 2>&1 || true
+        pkill -USR1 -x "(hx|\.hx-wrapped)" >/dev/null 2>&1 || true
+        makoctl reload >/dev/null 2>&1 || true
+        DESKTOP_THEME_JSON="$state_dir/theme.json" desktop-hardware sync >/dev/null 2>&1 || true
       }
 
-      run_matugen_image() {
+      apply_palette() {
+        local name="$1"
+        printf '%s\n' "$name" > "$state_dir/last-palette"
+        python3 ${./apply_palette.py} "$name" "$templates_dir" "$state_dir"
+        reload_apps
+      }
+
+      apply_image() {
         local img="$1"
         local base
         base="$(basename "$img")"
         set_wallpaper "$img"
-        # Our bespoke OLED wallpapers are >85% pitch black, so pair them with
-        # their signature seed hues; any custom wallpaper uses full extraction.
         case "$base" in
-          obsidian-crimson.*) run_matugen_color "#f43f5e" "scheme-vibrant" ;;
-          obsidian-glacier.*) run_matugen_color "#38bdf8" "scheme-vibrant" ;;
-          obsidian-violet.*)  run_matugen_color "#8b5cf6" "scheme-vibrant" ;;
-          obsidian-emerald.*) run_matugen_color "#10b981" "scheme-vibrant" ;;
+          obsidian-crimson.*) apply_palette crimson ;;
+          obsidian-glacier.*) apply_palette glacier ;;
+          obsidian-violet.*)  apply_palette violet ;;
+          obsidian-emerald.*) apply_palette emerald ;;
           *)
-            printf 'image %s\n' "$img" > "$state_dir/last-mode"
-            matugen image "$img" \
-              -c "$matugen_cfg" \
-              -m dark \
-              -t scheme-vibrant \
-              --contrast 0.30 \
-              --lightness-dark -0.18 \
-              --source-color-index 0 \
-              --quiet
+            if [ -f "$state_dir/last-palette" ]; then
+              apply_palette "$(cat "$state_dir/last-palette")"
+            else
+              apply_palette crimson
+            fi
             ;;
         esac
       }
@@ -160,46 +155,32 @@ let
           ;;
         image)
           [ -n "''${2:-}" ] || { echo "Usage: obsidian-theme image <path>" >&2; exit 2; }
-          run_matugen_image "$2"
+          apply_image "$2"
           ;;
         color)
-          [ -n "''${2:-}" ] || { echo "Usage: obsidian-theme color <hex|crimson|glacier|violet|emerald|mono>" >&2; exit 2; }
-          case "$2" in
-            crimson) run_matugen_color "#f43f5e" "scheme-vibrant" ;;
-            glacier) run_matugen_color "#38bdf8" "scheme-vibrant" ;;
-            violet)  run_matugen_color "#8b5cf6" "scheme-vibrant" ;;
-            emerald) run_matugen_color "#10b981" "scheme-vibrant" ;;
-            mono)    run_matugen_color "#e4e4e7" "scheme-monochrome" ;;
-            *)       run_matugen_color "$2" "scheme-vibrant" ;;
-          esac
+          [ -n "''${2:-}" ] || { echo "Usage: obsidian-theme color <crimson|glacier|violet|emerald|mono|#rrggbb>" >&2; exit 2; }
+          apply_palette "$2"
           ;;
         crimson|glacier|violet|emerald)
-          run_matugen_image "$wall_dir/obsidian-$cmd.png"
+          apply_image "$wall_dir/obsidian-$cmd.png"
           ;;
         mono)
-          run_matugen_color "#e4e4e7" "scheme-monochrome"
+          apply_palette mono
           ;;
         restore)
-          if [ -f "$state_dir/last-wallpaper" ]; then
+          if [ -f "$state_dir/last-wallpaper" ] && [ -f "$(cat "$state_dir/last-wallpaper")" ]; then
             set_wallpaper "$(cat "$state_dir/last-wallpaper")"
           else
             set_wallpaper "$default_wall"
           fi
-          if [ -f "$state_dir/last-mode" ]; then
-            read -r mode arg1 arg2 < "$state_dir/last-mode"
-            if [ "$mode" = "color" ]; then
-              run_matugen_color "$arg1" "''${arg2:-scheme-vibrant}"
-            elif [ "$mode" = "image" ] && [ -f "$arg1" ]; then
-              run_matugen_image "$arg1"
-            else
-              run_matugen_image "$default_wall"
-            fi
+          if [ -f "$state_dir/last-palette" ]; then
+            apply_palette "$(cat "$state_dir/last-palette")"
           else
-            run_matugen_image "$default_wall"
+            apply_palette crimson
           fi
           ;;
         *)
-          echo "Usage: obsidian-theme [crimson|glacier|violet|emerald|mono|image <path>|color <hex>|list|restore]" >&2
+          echo "Usage: obsidian-theme [crimson|glacier|violet|emerald|mono|image <path>|color <name|#hex>|list|restore]" >&2
           exit 2
           ;;
       esac
