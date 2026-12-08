@@ -63,14 +63,7 @@ let
     cp ${theme.wallpaper} "$theme/background.png"
     ${
       if isObsidian then ''
-        find ${pkgs.inter}/share/fonts -name 'Inter-Regular.ttf' -exec cp {} "$theme/Inter-Regular.ttf" \; -quit
-        find ${pkgs.inter}/share/fonts -name 'Inter-Light.ttf' -exec cp {} "$theme/Inter-Light.ttf" \; -quit
-        find ${pkgs.inter}/share/fonts -name 'Inter-Medium.ttf' -exec cp {} "$theme/Inter-Medium.ttf" \; -quit
-        if [ ! -f "$theme/Inter-Regular.ttf" ]; then
-          find ${pkgs.inter}/share/fonts -name '*.ttf' -exec cp {} "$theme/Inter-Regular.ttf" \; -quit
-          cp "$theme/Inter-Regular.ttf" "$theme/Inter-Light.ttf"
-          cp "$theme/Inter-Regular.ttf" "$theme/Inter-Medium.ttf"
-        fi
+        find ${pkgs.inter}/share/fonts -name 'InterVariable.ttf' -exec cp {} "$theme/InterVariable.ttf" \; -quit
       '' else ''
         cp ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Regular.ttf "$theme/"
         cp ${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Light.ttf "$theme/"

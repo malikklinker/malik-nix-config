@@ -100,10 +100,10 @@ let
         ln -sfn "$img" "$state_dir/wallpaper"
         printf '%s\n' "$img" > "$state_dir/last-wallpaper"
         if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
-          if ! awww query >/dev/null 2>&1; then
-            awww-daemon >/dev/null 2>&1 &
-            sleep 0.25
-          fi
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            awww query >/dev/null 2>&1 && break
+            sleep 0.15
+          done
           awww img "$img" \
             --transition-type grow \
             --transition-pos top \
@@ -299,10 +299,14 @@ in
     Unit = {
       Description = "Restore Obsidian Matugen palette and wallpaper";
       PartOf = [ "graphical-session.target" ];
-      After = [ "awww-daemon.service" ];
-      Before = [
-        "quickshell.service"
-        "walker.service"
+      After = [
+        "graphical-session.target"
+        "awww-daemon.service"
+      ];
+      Requires = [ "awww-daemon.service" ];
+      ConditionEnvironment = [
+        "WAYLAND_DISPLAY"
+        "XDG_CURRENT_DESKTOP=Hyprland"
       ];
     };
     Service = {

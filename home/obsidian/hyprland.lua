@@ -13,9 +13,6 @@ if not theme_ok then
 end
 
 local active_border = theme.active_border or "rgba(f43f5ecc)"
-if theme.active_border_2 then
-    active_border = active_border .. " " .. theme.active_border_2 .. " 45deg"
-end
 
 hl.config({
     cursor = { enable_hyprcursor = false },
@@ -65,10 +62,6 @@ hl.config({
             render_power = 3,
             color = "rgba(00000088)",
         },
-    },
-    dwindle = {
-        pseudotile = true,
-        preserve_split = true,
     },
 })
 

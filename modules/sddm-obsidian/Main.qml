@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
 
 Item {
@@ -19,19 +20,14 @@ Item {
     readonly property color accentHover: "@ACCENT_HOVER@"
     readonly property color danger: "@RED@"
 
-    readonly property string uiFont: interRegular.name
-    readonly property string uiLight: interLight.name
-    readonly property string uiMedium: interMedium.name
-    readonly property real uiScale: Math.min(width / 1440, height / 900)
+    readonly property string uiFont: interFont.name
+    readonly property real s: Math.max(1.0, Math.min(width / 1600, height / 1000))
 
     property date now: new Date()
     property bool busy: false
     property string errorMessage: ""
-    property bool editingUser: false
 
-    FontLoader { id: interRegular; source: "Inter-Regular.ttf" }
-    FontLoader { id: interLight; source: "Inter-Light.ttf" }
-    FontLoader { id: interMedium; source: "Inter-Medium.ttf" }
+    FontLoader { id: interFont; source: "InterVariable.ttf" }
 
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
@@ -65,19 +61,29 @@ Item {
 
     Component.onCompleted: password.forceActiveFocus()
 
-    // Full-bleed OLED abstract glass backdrop
+    // Full-bleed OLED abstract glass backdrop with subtle frosted blur
     Image {
+        id: bgImage
         anchors.fill: parent
         source: Qt.resolvedUrl(config.Background || "background.png")
         fillMode: Image.PreserveAspectCrop
         asynchronous: false
         mipmap: true
+        visible: false
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        source: bgImage
+        blurEnabled: true
+        blurMax: 32
+        blur: 0.35
     }
 
     // Subtle dark scrim for effortless typography contrast
     Rectangle {
         anchors.fill: parent
-        color: root.alpha(root.bg, 0.34)
+        color: root.alpha(root.bg, 0.30)
     }
 
     component PillAction: Button {
@@ -113,10 +119,7 @@ Item {
 
     Item {
         id: canvas
-        width: root.width / root.uiScale
-        height: root.height / root.uiScale
-        scale: root.uiScale
-        transformOrigin: Item.TopLeft
+        anchors.fill: parent
         opacity: 0
 
         Component.onCompleted: introAnim.start()
@@ -130,7 +133,7 @@ Item {
         // Centered minimal clock + sleek translucent pill login
         Column {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -24
+            anchors.verticalCenterOffset: -24 * root.s
             transform: Translate { id: centerSlide; y: 12 }
             spacing: 0
 
@@ -138,37 +141,39 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatTime(root.now, "HH:mm")
                 color: root.bright
-                font.family: root.uiLight
-                font.pixelSize: 112
-                font.weight: Font.Light
-                font.letterSpacing: -3
+                font.family: root.uiFont
+                font.pixelSize: Math.round(120 * root.s)
+                font.variableAxes: ({ "wght": 200 })
+                font.letterSpacing: -4
             }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatDate(root.now, "dddd, MMMM d")
-                color: root.alpha(root.ink, 0.65)
+                color: root.alpha(root.ink, 0.68)
                 font.family: root.uiFont
-                font.pixelSize: 15
+                font.pixelSize: Math.round(16 * root.s)
+                font.variableAxes: ({ "wght": 350 })
             }
 
-            Item { width: 1; height: 42 }
+            Item { width: 1; height: Math.round(40 * root.s) }
 
             // Subtle username label (click to switch user if needed)
             TextField {
                 id: username
                 objectName: "username"
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 240
-                implicitHeight: 28
+                width: Math.round(240 * root.s)
+                implicitHeight: Math.round(30 * root.s)
                 text: userModel.lastUser || "malikk"
                 enabled: !root.busy
                 horizontalAlignment: Text.AlignHCenter
                 color: root.alpha(root.ink, 0.85)
                 placeholderText: "username"
                 placeholderTextColor: root.dim
-                font.family: root.uiMedium
-                font.pixelSize: 13
+                font.family: root.uiFont
+                font.variableAxes: ({ "wght": 500 })
+                font.pixelSize: Math.round(14 * root.s)
                 selectByMouse: true
                 selectionColor: root.accent
                 selectedTextColor: root.bg
@@ -255,7 +260,8 @@ Item {
                                 anchors.centerIn: parent
                                 text: "CAPS"
                                 color: root.accent
-                                font.family: root.uiMedium
+                                font.family: root.uiFont
+                                font.variableAxes: ({ "wght": 600 })
                                 font.pixelSize: 9
                             }
                         }
@@ -271,7 +277,8 @@ Item {
                             contentItem: Text {
                                 text: login.text
                                 color: root.bg
-                                font.family: root.uiMedium
+                                font.family: root.uiFont
+                                font.variableAxes: ({ "wght": 600 })
                                 font.pixelSize: 15
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
@@ -442,7 +449,8 @@ Item {
             Text {
                 text: "Ready to " + powerDialog.action + "?"
                 color: root.bright
-                font.family: root.uiMedium
+                font.family: root.uiFont
+                font.variableAxes: ({ "wght": 500 })
                 font.pixelSize: 16
             }
             RowLayout {
@@ -460,7 +468,8 @@ Item {
                     contentItem: Text {
                         text: confirmBtn.text
                         color: root.bg
-                        font.family: root.uiMedium
+                        font.family: root.uiFont
+                font.variableAxes: ({ "wght": 500 })
                         font.pixelSize: 12
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
