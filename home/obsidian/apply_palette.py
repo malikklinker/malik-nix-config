@@ -1,4 +1,4 @@
-"""Render hand-tuned OLED glass palettes using harmonious analogous triads."""
+"""Render hand-tuned OLED glass palettes with restrained 3-role code syntax."""
 
 import json
 from pathlib import Path
@@ -8,17 +8,16 @@ PALETTES = {
     "crimson": {
         "name": "Obsidian Crimson",
         "bg": "#020204",
-        "surface": "#0a080a",
-        "overlay": "#1a1216",
-        "muted": "#594850",
-        "subtext": "#99858d",
-        "text": "#ebe3e6",
-        "accent": "#f43f5e",     # keywords: ruby crimson
-        "tone2": "#b678d9",      # functions: dusk plum-violet
-        "tone3": "#fb7185",      # constants/numbers: crisp rose
-        "tone4": "#e295b3",      # types: dusty orchid
-        "tone5": "#8eaec9",      # strings: twilight steel-blue
-        "red": "#f43f5e",
+        "surface": "#0a080b",
+        "overlay": "#1a1217",
+        "muted": "#5c4d55",
+        "subtext": "#96858d",
+        "text": "#dfd8dc",
+        "accent": "#e11d48",     # UI accent (borders, active pill, cursor)
+        "syn_kw": "#e87a90",     # keywords & functions: velvet rose-crimson
+        "syn_type": "#c495d6",   # types, numbers, constants: dusk orchid
+        "syn_str": "#8cb4c9",    # strings: cool twilight mist
+        "red": "#e8647c",
         "keyboard": "#e11d48",
     },
     "glacier": {
@@ -26,15 +25,14 @@ PALETTES = {
         "bg": "#020305",
         "surface": "#080b10",
         "overlay": "#131c26",
-        "muted": "#475769",
-        "subtext": "#8498ad",
-        "text": "#e2eaf2",
-        "accent": "#38bdf8",     # keywords: glacier cyan
-        "tone2": "#818cf8",      # functions: arctic indigo
-        "tone3": "#c084fc",      # constants/numbers: aurora violet
-        "tone4": "#7dd3fc",      # types: ice blue
-        "tone5": "#67c7c2",      # strings: frosted sea-teal
-        "red": "#f43f5e",
+        "muted": "#4b5a6b",
+        "subtext": "#8597ab",
+        "text": "#d8e0ea",
+        "accent": "#38bdf8",
+        "syn_kw": "#7cc4f0",     # keywords & functions: crisp glacier blue
+        "syn_type": "#a99ce8",   # types, numbers, constants: arctic periwinkle
+        "syn_str": "#7dc9c2",    # strings: frosted sea-mist
+        "red": "#e07088",
         "keyboard": "#38bdf8",
     },
     "violet": {
@@ -42,14 +40,13 @@ PALETTES = {
         "bg": "#020205",
         "surface": "#09070f",
         "overlay": "#171226",
-        "muted": "#50466b",
-        "subtext": "#8f84ab",
-        "text": "#e6e1f2",
-        "accent": "#a855f7",     # keywords: deep violet
-        "tone2": "#818cf8",      # functions: indigo-periwinkle
-        "tone3": "#e07bb8",      # constants/numbers: orchid-magenta
-        "tone4": "#c4b5fd",      # types: soft lilac
-        "tone5": "#7bb8d9",      # strings: cool misty blue
+        "muted": "#52476e",
+        "subtext": "#8c81a8",
+        "text": "#dad4e8",
+        "accent": "#a855f7",
+        "syn_kw": "#b486f5",     # keywords & functions: luminous amethyst
+        "syn_type": "#e082be",   # types, numbers, constants: soft orchid
+        "syn_str": "#82bfd6",    # strings: cool glacier mist
         "red": "#ec6a98",
         "keyboard": "#7c3aed",
     },
@@ -58,15 +55,14 @@ PALETTES = {
         "bg": "#020403",
         "surface": "#070c0a",
         "overlay": "#111f1a",
-        "muted": "#445c52",
-        "subtext": "#809c90",
-        "text": "#e1ede8",
-        "accent": "#10b981",     # keywords: deep emerald
-        "tone2": "#58a6d8",      # functions: boreal sky
-        "tone3": "#8c96e8",      # constants/numbers: night indigo
-        "tone4": "#5eead4",      # types: jade-teal
-        "tone5": "#86d4b2",      # strings: soft pine-mint
-        "red": "#ec6a98",
+        "muted": "#465e54",
+        "subtext": "#819c91",
+        "text": "#d8e6e0",
+        "accent": "#10b981",
+        "syn_kw": "#68c79d",     # keywords & functions: soft boreal emerald
+        "syn_type": "#7ab4db",   # types, numbers, constants: nordic sky
+        "syn_str": "#a8c7e0",    # strings: pale frost
+        "red": "#e07088",
         "keyboard": "#10b981",
     },
     "mono": {
@@ -76,12 +72,11 @@ PALETTES = {
         "overlay": "#18181c",
         "muted": "#52525b",
         "subtext": "#8e8e98",
-        "text": "#e4e4e7",
-        "accent": "#f4f4f5",     # keywords: bright chalk
-        "tone2": "#a5b4c7",      # functions: cool slate-silver
-        "tone3": "#c4b8cf",      # constants/numbers: muted ash-lilac
-        "tone4": "#d4d4d8",      # types: silver
-        "tone5": "#8fa8a8",      # strings: muted stone-teal
+        "text": "#dcdce0",
+        "accent": "#f4f4f5",
+        "syn_kw": "#f4f4f6",     # keywords & functions: bright chalk
+        "syn_type": "#b0b4c4",   # types, numbers, constants: cool silver
+        "syn_str": "#8c9aa8",    # strings: slate mist
         "red": "#e07088",
         "keyboard": "#d4d4d8",
     },
@@ -96,6 +91,7 @@ def render_all(palette_name, templates_dir, state_dir):
         p = dict(PALETTES["mono"])
         p["name"] = f"Obsidian {palette_name}"
         p["accent"] = palette_name.lower()
+        p["syn_kw"] = palette_name.lower()
         p["keyboard"] = palette_name.lower()
         slug = "custom"
     else:
@@ -115,12 +111,13 @@ def render_all(palette_name, templates_dir, state_dir):
         "{{colors.on_surface.default.hex_stripped}}": p["text"][1:],
         "{{colors.primary.default.hex}}": p["accent"],
         "{{colors.primary.default.hex_stripped}}": p["accent"][1:],
-        "{{colors.secondary.default.hex}}": p["tone2"],
-        "{{colors.secondary.default.hex_stripped}}": p["tone2"][1:],
-        "{{colors.tertiary.default.hex}}": p["tone3"],
-        "{{colors.tertiary.default.hex_stripped}}": p["tone3"][1:],
-        "{{colors.tone4.hex}}": p["tone4"],
-        "{{colors.tone5.hex}}": p["tone5"],
+        "{{colors.secondary.default.hex}}": p["syn_kw"],
+        "{{colors.secondary.default.hex_stripped}}": p["syn_kw"][1:],
+        "{{colors.tertiary.default.hex}}": p["syn_type"],
+        "{{colors.tertiary.default.hex_stripped}}": p["syn_type"][1:],
+        "{{colors.syn_kw.hex}}": p["syn_kw"],
+        "{{colors.syn_type.hex}}": p["syn_type"],
+        "{{colors.syn_str.hex}}": p["syn_str"],
         "{{colors.error.default.hex}}": p["red"],
         "{{colors.error.default.hex_stripped}}": p["red"][1:],
         "{{colors.source_color.default.hex}}": p["keyboard"],

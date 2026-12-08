@@ -20,19 +20,19 @@
 "ui.virtual.indent-guide" = "{{colors.surface_container_highest.default.hex}}"
 
 "comment" = { fg = "{{colors.outline_variant.default.hex}}", modifiers = ["italic"] }
-"keyword" = "{{colors.primary.default.hex}}"
-"function" = "{{colors.secondary.default.hex}}"
-"type" = "{{colors.tone4.hex}}"
-"constant" = "{{colors.tertiary.default.hex}}"
-"string" = "{{colors.tone5.hex}}"
+"keyword" = "{{colors.syn_kw.hex}}"
+"function" = "{{colors.syn_kw.hex}}"
+"type" = "{{colors.syn_type.hex}}"
+"constant" = "{{colors.syn_type.hex}}"
+"string" = "{{colors.syn_str.hex}}"
 "variable" = "{{colors.on_surface.default.hex}}"
-"variable.parameter" = "{{colors.on_surface_variant.default.hex}}"
-"attribute" = "{{colors.tone4.hex}}"
+"variable.parameter" = "{{colors.on_surface.default.hex}}"
+"attribute" = "{{colors.syn_type.hex}}"
 "operator" = "{{colors.on_surface_variant.default.hex}}"
-"punctuation" = "{{colors.outline_variant.default.hex}}"
+"punctuation" = "{{colors.on_surface_variant.default.hex}}"
 "diagnostic.error" = { underline = { color = "{{colors.error.default.hex}}", style = "curl" } }
-"diagnostic.warning" = { underline = { color = "{{colors.tone4.hex}}", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "{{colors.syn_type.hex}}", style = "curl" } }
 "error" = "{{colors.error.default.hex}}"
-"warning" = "{{colors.tone4.hex}}"
-"info" = "{{colors.primary.default.hex}}"
+"warning" = "{{colors.syn_type.hex}}"
+"info" = "{{colors.syn_kw.hex}}"
 "hint" = "{{colors.on_surface_variant.default.hex}}"
