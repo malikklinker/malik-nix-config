@@ -53,7 +53,7 @@ Singleton {
   }
 
   FileView {
-    path: `${root.stateHome}/desktop-theme/theme.json`
+    path: `${root.stateHome}/obsidian-theme/theme.json`
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
@@ -61,7 +61,7 @@ Singleton {
       try {
         const theme = JSON.parse(text())
         if (theme.colors && theme.slug) root.current = theme
-      } catch (error) { console.warn("Could not read selected palette:", error) }
+      } catch (error) { console.warn("Could not read Matugen palette:", error) }
     }
   }
 }

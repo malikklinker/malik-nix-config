@@ -10,20 +10,45 @@ Rectangle {
   implicitHeight: 24
   radius: 12
   color: pointer.containsMouse || picker.visible ? Theme.alpha(Theme.text, 0.10) : "transparent"
-  property string errorMessage: ""
 
-  function show() {
-    search.text = ""
-    errorMessage = ""
-    picker.visible = true
-    search.forceActiveFocus()
+  property var wallpapers: []
+  property string statusMessage: ""
+  property bool hasError: false
+
+  readonly property var accents: [
+    { name: "crimson", hex: "#f43f5e" },
+    { name: "glacier", hex: "#38bdf8" },
+    { name: "violet",  hex: "#a855f7" },
+    { name: "emerald", hex: "#10b981" },
+    { name: "mono",    hex: "#e4e4e7" }
+  ]
+
+  function refreshWallpapers() {
+    if (!listProc.running) listProc.running = true
   }
 
-  function choose(theme) {
-    if (applyTheme.running) return
-    errorMessage = ""
-    applyTheme.command = [`${Theme.configHome}/desktop-theme/apply`, theme.slug]
-    applyTheme.running = true
+  function show() {
+    statusMessage = ""
+    hasError = false
+    refreshWallpapers()
+    picker.visible = true
+  }
+
+  function applyAccent(name) {
+    if (applyProc.running) return
+    hasError = false
+    statusMessage = `Applying ${name}…`
+    applyProc.command = ["obsidian-theme", "color", name]
+    applyProc.running = true
+  }
+
+  function applyWallpaper(path) {
+    if (applyProc.running) return
+    hasError = false
+    const file = path.split("/").pop()
+    statusMessage = `Applying ${file}…`
+    applyProc.command = ["obsidian-theme", "image", path]
+    applyProc.running = true
   }
 
   IpcHandler {
@@ -31,7 +56,6 @@ Rectangle {
     function openPicker(): void { root.show() }
   }
 
-  // Minimal accent dot instead of a floral glyph
   Rectangle {
     anchors.centerIn: parent
     width: 10
@@ -51,15 +75,31 @@ Rectangle {
   }
 
   Process {
-    id: applyTheme
+    id: listProc
+    command: ["obsidian-theme", "list"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const lines = text.trim().split("\n").filter(l => l.length > 0)
+        root.wallpapers = lines
+      }
+    }
+  }
+
+  Process {
+    id: applyProc
     stderr: StdioCollector {
       onStreamFinished: {
-        if (text.trim() !== "") console.warn("Theme switcher:", text.trim())
+        if (text.trim() !== "") console.warn("obsidian-theme:", text.trim())
       }
     }
     onExited: (exitCode, exitStatus) => {
-      if (exitCode !== 0)
-        root.errorMessage = "Could not apply palette. Try theme-set in a terminal."
+      if (exitCode !== 0) {
+        root.hasError = true
+        root.statusMessage = "Failed to apply theme."
+      } else {
+        root.hasError = false
+        root.statusMessage = ""
+      }
     }
   }
 
@@ -68,14 +108,16 @@ Rectangle {
     anchor.item: root
     anchor.edges: Edges.Bottom | Edges.Left
     anchor.gravity: Edges.Bottom | Edges.Right
-    implicitWidth: 376
-    implicitHeight: 496
+    implicitWidth: 392
+    implicitHeight: 452
     color: "transparent"
     grabFocus: true
 
     Rectangle {
       anchors.fill: parent
       radius: 16
+      focus: true
+      Keys.onEscapePressed: picker.visible = false
       color: Theme.glassHeavy
       border.width: 1
       border.color: Theme.glassBorder
@@ -83,32 +125,41 @@ Rectangle {
       Text {
         x: 18
         y: 16
-        text: "Palette"
+        text: "Appearance"
         color: Theme.text
         font.pixelSize: 14
         font.weight: Font.DemiBold
         font.family: Theme.uiFont
       }
 
-      // Quick OLED accent pills
+      Text {
+        anchors.right: parent.right
+        anchors.rightMargin: 18
+        y: 18
+        text: "Matugen OLED"
+        color: Theme.subtext
+        font.pixelSize: 11
+        font.family: Theme.monoFont
+      }
+
+      // 5 instant OLED accent pills
       Row {
-        id: obsidianRow
+        id: accentRow
         x: 18
-        y: 44
+        y: 46
         width: parent.width - 36
         spacing: 8
         Repeater {
-          model: Theme.catalog.filter(theme => theme.slug.startsWith("obsidian-"))
+          model: root.accents
           delegate: Rectangle {
             id: pill
             required property var modelData
-            property bool active: modelData.slug === Theme.current.slug
-            width: (obsidianRow.width - obsidianRow.spacing * 4) / 5
+            width: (accentRow.width - accentRow.spacing * 4) / 5
             height: 44
             radius: 10
-            color: pill.active ? Theme.alpha(Theme.accent, 0.16) : Theme.surfaceGlass
+            color: pillMouse.containsMouse ? Theme.alpha(Theme.text, 0.10) : Theme.surfaceGlass
             border.width: 1
-            border.color: pill.active ? Theme.accent : pillMouse.containsMouse ? Theme.alpha(Theme.text, 0.25) : Theme.glassBorder
+            border.color: pillMouse.containsMouse ? pill.modelData.hex : Theme.glassBorder
 
             Column {
               anchors.centerIn: parent
@@ -118,12 +169,12 @@ Rectangle {
                 width: 12
                 height: 12
                 radius: 6
-                color: pill.modelData.colors.accent
+                color: pill.modelData.hex
               }
               Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: pill.modelData.slug.replace("obsidian-", "")
-                color: pill.active ? Theme.text : Theme.subtext
+                text: pill.modelData.name
+                color: Theme.subtext
                 font.pixelSize: 10
                 font.family: Theme.uiFont
               }
@@ -134,127 +185,107 @@ Rectangle {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              enabled: !applyTheme.running
-              onClicked: root.choose(pill.modelData)
+              enabled: !applyProc.running
+              onClicked: root.applyAccent(pill.modelData.name)
             }
-          }
-        }
-      }
-
-      Rectangle {
-        x: 18
-        y: 100
-        width: parent.width - 36
-        height: 36
-        color: Theme.surfaceGlass
-        border.width: 1
-        border.color: search.activeFocus ? Theme.accent : Theme.glassBorder
-        radius: 10
-
-        TextInput {
-          id: search
-          anchors.fill: parent
-          anchors.leftMargin: 12
-          anchors.rightMargin: 12
-          verticalAlignment: TextInput.AlignVCenter
-          color: Theme.text
-          selectionColor: Theme.overlay
-          font.pixelSize: 12
-          font.family: Theme.uiFont
-          clip: true
-          Keys.onEscapePressed: picker.visible = false
-          Keys.onDownPressed: schemes.forceActiveFocus()
-          Text {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: search.text === ""
-            text: "Search all palettes…"
-            color: Theme.subtext
-            font: search.font
-          }
-        }
-      }
-
-      ListView {
-        id: schemes
-        x: 12
-        y: 146
-        width: parent.width - 24
-        height: 300
-        clip: true
-        spacing: 3
-        keyNavigationEnabled: true
-        model: Theme.catalog.filter(theme => {
-          const query = search.text.trim().toLowerCase()
-          if (query === "") return !theme.slug.startsWith("obsidian-")
-          return `${theme.name} ${theme.slug}`.toLowerCase().includes(query)
-        })
-        Keys.onEscapePressed: picker.visible = false
-        Keys.onReturnPressed: {
-          if (currentIndex >= 0) root.choose(model[currentIndex])
-        }
-
-        delegate: Rectangle {
-          id: row
-          required property var modelData
-          required property int index
-          width: schemes.width
-          height: 46
-          radius: 10
-          color: row.modelData.slug === Theme.current.slug ? Theme.surfaceGlass
-            : choice.containsMouse || ListView.isCurrentItem && schemes.activeFocus ? Theme.alpha(Theme.text, 0.08) : "transparent"
-
-          Text {
-            x: 12
-            y: 6
-            width: parent.width - 42
-            elide: Text.ElideRight
-            text: row.modelData.name
-            color: Theme.text
-            font.pixelSize: 12
-            font.family: Theme.uiFont
-          }
-          Text {
-            anchors.right: parent.right
-            anchors.rightMargin: 12
-            y: 6
-            text: row.modelData.slug === Theme.current.slug ? "✓" : ""
-            color: Theme.accent
-            font.pixelSize: 12
-          }
-          Row {
-            x: 12
-            y: 26
-            spacing: 4
-            Repeater {
-              model: row.modelData.swatches
-              delegate: Rectangle {
-                required property string modelData
-                width: 24
-                height: 10
-                radius: 3
-                color: modelData
-              }
-            }
-          }
-          MouseArea {
-            id: choice
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            enabled: !applyTheme.running
-            onClicked: root.choose(row.modelData)
           }
         }
       }
 
       Text {
         x: 18
-        y: 458
+        y: 104
+        text: "Wallpapers"
+        color: Theme.subtext
+        font.pixelSize: 11
+        font.weight: Font.Medium
+        font.family: Theme.uiFont
+      }
+
+      Text {
+        anchors.right: parent.right
+        anchors.rightMargin: 18
+        y: 105
+        text: "~/Pictures/Wallpapers/Obsidian"
+        color: Theme.muted
+        font.pixelSize: 10
+        font.family: Theme.monoFont
+      }
+
+      GridView {
+        id: wallGrid
+        x: 18
+        y: 126
         width: parent.width - 36
-        height: 26
+        height: 286
+        cellWidth: width / 2
+        cellHeight: 118
+        clip: true
+        model: root.wallpapers
+
+        delegate: Item {
+          id: tile
+          required property string modelData
+          width: wallGrid.cellWidth
+          height: wallGrid.cellHeight
+
+          Rectangle {
+            anchors.fill: parent
+            anchors.margins: 4
+            radius: 10
+            clip: true
+            color: Theme.surface
+            border.width: 1
+            border.color: tileMouse.containsMouse ? Theme.accent : Theme.glassBorder
+
+            Image {
+              anchors.fill: parent
+              source: `file://${tile.modelData}`
+              fillMode: Image.PreserveAspectCrop
+              asynchronous: true
+              sourceSize.width: 360
+              sourceSize.height: 225
+            }
+
+            Rectangle {
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.bottom: parent.bottom
+              height: 24
+              color: Theme.alpha(Theme.background, 0.72)
+
+              Text {
+                anchors.fill: parent
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: tile.modelData.split("/").pop().replace(/\.[^.]+$/, "")
+                color: Theme.text
+                font.pixelSize: 10
+                font.family: Theme.uiFont
+              }
+            }
+
+            MouseArea {
+              id: tileMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              enabled: !applyProc.running
+              onClicked: root.applyWallpaper(tile.modelData)
+            }
+          }
+        }
+      }
+
+      Text {
+        x: 18
+        y: 420
+        width: parent.width - 36
         elide: Text.ElideRight
-        text: root.errorMessage || (applyTheme.running ? "Applying…" : Theme.current.name)
-        color: root.errorMessage !== "" ? Theme.red : Theme.subtext
+        text: root.statusMessage || "Click any wallpaper for live Matugen + awww transition"
+        color: root.hasError ? Theme.red : Theme.subtext
         font.pixelSize: 11
         font.family: Theme.uiFont
       }

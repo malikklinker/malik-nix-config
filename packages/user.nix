@@ -17,6 +17,8 @@ let
     "ghostty"
     "starship"
     "hyprlock"
+    "matugen"
+    "awww"
     "quickshell"
     "walker"
     "elephant"

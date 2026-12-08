@@ -1,0 +1,36 @@
+"ui.background" = { bg = "#020204" }
+"ui.text" = "{{colors.on_surface.default.hex}}"
+"ui.text.focus" = { fg = "{{colors.on_surface.default.hex}}", modifiers = ["bold"] }
+"ui.cursor" = { fg = "#020204", bg = "{{colors.primary.default.hex}}" }
+"ui.cursor.primary" = { fg = "#020204", bg = "{{colors.primary.default.hex}}" }
+"ui.cursor.match" = { fg = "{{colors.primary.default.hex}}", modifiers = ["bold"] }
+"ui.selection" = { bg = "{{colors.surface_container_highest.default.hex}}" }
+"ui.cursorline.primary" = { bg = "{{colors.surface_container_high.default.hex}}" }
+"ui.linenr" = "{{colors.outline_variant.default.hex}}"
+"ui.linenr.selected" = "{{colors.on_surface.default.hex}}"
+"ui.statusline" = { fg = "{{colors.on_surface_variant.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
+"ui.statusline.inactive" = { fg = "{{colors.outline_variant.default.hex}}", bg = "#020204" }
+"ui.statusline.normal" = { fg = "#020204", bg = "{{colors.primary.default.hex}}", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "#020204", bg = "#34d399", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "#020204", bg = "{{colors.secondary.default.hex}}", modifiers = ["bold"] }
+"ui.popup" = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
+"ui.window" = { fg = "{{colors.outline_variant.default.hex}}" }
+"ui.menu" = { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
+"ui.menu.selected" = { fg = "#020204", bg = "{{colors.primary.default.hex}}" }
+"ui.virtual.indent-guide" = "{{colors.surface_container_highest.default.hex}}"
+
+"comment" = { fg = "{{colors.outline_variant.default.hex}}", modifiers = ["italic"] }
+"keyword" = "{{colors.primary.default.hex}}"
+"function" = "{{colors.primary.default.hex}}"
+"type" = "{{colors.secondary.default.hex}}"
+"constant" = "{{colors.tertiary.default.hex}}"
+"string" = "#67e8f9"
+"variable" = "{{colors.on_surface.default.hex}}"
+"operator" = "{{colors.on_surface_variant.default.hex}}"
+"punctuation" = "{{colors.on_surface_variant.default.hex}}"
+"diagnostic.error" = { underline = { color = "{{colors.error.default.hex}}", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "{{colors.tertiary.default.hex}}", style = "curl" } }
+"error" = "{{colors.error.default.hex}}"
+"warning" = "{{colors.tertiary.default.hex}}"
+"info" = "{{colors.primary.default.hex}}"
+"hint" = "{{colors.on_surface_variant.default.hex}}"

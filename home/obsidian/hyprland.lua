@@ -2,7 +2,7 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 hl.monitor({ output = "eDP-1", mode = "2560x1600@240", position = "auto", scale = 1.6 })
 
 local theme_path = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state"))
-    .. "/desktop-theme/hyprland.lua"
+    .. "/obsidian-theme/hyprland.lua"
 local theme_ok, theme = pcall(dofile, theme_path)
 if not theme_ok then
     theme = {

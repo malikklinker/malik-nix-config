@@ -7,7 +7,7 @@
 }:
 
 let
-  state = "${config.xdg.stateHome}/desktop-theme";
+  state = "${config.xdg.stateHome}/obsidian-theme";
   obsidianQuickshell = pkgs.runCommand "quickshell-obsidian" { } ''
     mkdir -p "$out"
     cp ${../quickshell/ConnectivityControls.qml} "$out/ConnectivityControls.qml"
@@ -19,6 +19,7 @@ in
 {
   imports = [
     ./hyprlock.nix
+    ./matugen.nix
   ];
 
   desktopTheme = {

@@ -1,10 +1,10 @@
 { config, lib, pkgs, ... }:
 
 let
-  obsidianWallpapers = pkgs.runCommand "obsidian-wallpapers" {
-    nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.pillow p.numpy ])) ];
+  obsidianCrimsonPng = pkgs.runCommand "obsidian-crimson-wallpaper.png" {
+    nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.pillow ])) ];
   } ''
-    python ${../home/obsidian/make_wallpapers.py} "$out"
+    python3 -c 'from PIL import Image; Image.open("${../home/obsidian/wallpapers/obsidian-crimson.jpg}").save("'$out'", "PNG")'
   '';
   themes = {
     midnight-blue = {
@@ -59,7 +59,7 @@ let
       spacedName = "O B S I D I A N";
       tagline = "";
       description = "OLED monochrome glass with a restrained crimson accent.";
-      wallpaper = "${obsidianWallpapers}/obsidian-crimson.png";
+      wallpaper = obsidianCrimsonPng;
       bg = "#020204";
       bgHex = "020204";
       surface = "#0a0a0e";

@@ -5,7 +5,7 @@
 }:
 
 let
-  state = "${config.xdg.stateHome}/desktop-theme";
+  state = "${config.xdg.stateHome}/obsidian-theme";
 in
 {
   programs.hyprlock = {

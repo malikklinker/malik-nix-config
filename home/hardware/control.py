@@ -49,7 +49,9 @@ def save_settings(value):
 def sync_theme():
     if not settings().get("theme_sync", True):
         return
-    theme_path = STATE / "desktop-theme/theme.json"
+    theme_path = Path(
+        os.environ.get("DESKTOP_THEME_JSON") or (STATE / "desktop-theme/theme.json")
+    )
     if not theme_path.exists():
         return
     theme = json.loads(theme_path.read_text())

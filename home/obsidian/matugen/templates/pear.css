@@ -1,0 +1,12 @@
+:root {
+  color-scheme: dark;
+  --obsidian-bg: #020204;
+  --obsidian-surface: {{colors.surface_container_high.default.hex}};
+  --obsidian-overlay: {{colors.surface_container_highest.default.hex}};
+  --obsidian-text: {{colors.on_surface.default.hex}};
+  --obsidian-subtext: {{colors.on_surface_variant.default.hex}};
+  --obsidian-accent: {{colors.primary.default.hex}};
+}
+body, ytmusic-app, #nav-bar-background, ytmusic-player-bar {
+  background-color: var(--obsidian-bg) !important;
+}
