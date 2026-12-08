@@ -19,20 +19,20 @@
 "ui.menu.selected" = { fg = "#020204", bg = "{{colors.primary.default.hex}}" }
 "ui.virtual.indent-guide" = "{{colors.surface_container_highest.default.hex}}"
 
-"comment" = { fg = "#525666", modifiers = ["italic"] }
+"comment" = { fg = "{{colors.outline_variant.default.hex}}", modifiers = ["italic"] }
 "keyword" = "{{colors.primary.default.hex}}"
-"function" = "#8fabc7"
-"type" = "#b4add0"
-"constant" = "#c9859e"
-"string" = "#82aeb8"
-"variable" = "#dcdce4"
-"variable.parameter" = "#b8bcc8"
-"attribute" = "#b4add0"
-"operator" = "#858a99"
-"punctuation" = "#686c7a"
-"diagnostic.error" = { underline = { color = "#c96578", style = "curl" } }
-"diagnostic.warning" = { underline = { color = "#9e97ba", style = "curl" } }
-"error" = "#c96578"
-"warning" = "#9e97ba"
+"function" = "{{colors.secondary.default.hex}}"
+"type" = "{{colors.tone4.hex}}"
+"constant" = "{{colors.tertiary.default.hex}}"
+"string" = "{{colors.tone5.hex}}"
+"variable" = "{{colors.on_surface.default.hex}}"
+"variable.parameter" = "{{colors.on_surface_variant.default.hex}}"
+"attribute" = "{{colors.tone4.hex}}"
+"operator" = "{{colors.on_surface_variant.default.hex}}"
+"punctuation" = "{{colors.outline_variant.default.hex}}"
+"diagnostic.error" = { underline = { color = "{{colors.error.default.hex}}", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "{{colors.tone4.hex}}", style = "curl" } }
+"error" = "{{colors.error.default.hex}}"
+"warning" = "{{colors.tone4.hex}}"
 "info" = "{{colors.primary.default.hex}}"
-"hint" = "#858a99"
+"hint" = "{{colors.on_surface_variant.default.hex}}"

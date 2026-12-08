@@ -1,4 +1,4 @@
-"""Render exact hand-tuned OLED glass palettes (zero Material 3 pastel washout)."""
+"""Render hand-tuned monochromatic/analogous OLED glass palettes."""
 
 import json
 from pathlib import Path
@@ -8,53 +8,65 @@ PALETTES = {
     "crimson": {
         "name": "Obsidian Crimson",
         "bg": "#020204",
-        "surface": "#0a090c",
-        "overlay": "#18141a",
-        "muted": "#525263",
-        "subtext": "#8e8ea0",
-        "text": "#e4e4ec",
-        "accent": "#f43f5e",
-        "secondary": "#94a3b8",
+        "surface": "#0a080a",
+        "overlay": "#1a1216",
+        "muted": "#594850",
+        "subtext": "#99858d",
+        "text": "#ebe3e6",
+        "accent": "#e11d48",
+        "tone2": "#fb7185",
+        "tone3": "#f5a3b0",
+        "tone4": "#b84a68",
+        "tone5": "#b89da6",
         "red": "#f43f5e",
         "keyboard": "#e11d48",
     },
     "glacier": {
         "name": "Obsidian Glacier",
         "bg": "#020305",
-        "surface": "#080c12",
-        "overlay": "#141d29",
-        "muted": "#4c596d",
-        "subtext": "#8896ab",
-        "text": "#e2e8f0",
+        "surface": "#080b10",
+        "overlay": "#131c26",
+        "muted": "#475769",
+        "subtext": "#8498ad",
+        "text": "#e2eaf2",
         "accent": "#38bdf8",
-        "secondary": "#7dd3fc",
-        "red": "#f43f5e",
+        "tone2": "#7dd3fc",
+        "tone3": "#b6e3fa",
+        "tone4": "#5b8fd9",
+        "tone5": "#94abc2",
+        "red": "#7dd3fc",
         "keyboard": "#38bdf8",
     },
     "violet": {
         "name": "Obsidian Violet",
         "bg": "#020205",
-        "surface": "#090810",
-        "overlay": "#161324",
-        "muted": "#524c6b",
-        "subtext": "#8d86a8",
-        "text": "#e4e2f0",
+        "surface": "#09070f",
+        "overlay": "#171226",
+        "muted": "#50466b",
+        "subtext": "#8f84ab",
+        "text": "#e6e1f2",
         "accent": "#a855f7",
-        "secondary": "#2dd4bf",
-        "red": "#f43f5e",
+        "tone2": "#c084fc",
+        "tone3": "#d8b4fe",
+        "tone4": "#7c6be6",
+        "tone5": "#a59bc2",
+        "red": "#c084fc",
         "keyboard": "#7c3aed",
     },
     "emerald": {
         "name": "Obsidian Emerald",
         "bg": "#020403",
-        "surface": "#070d0b",
-        "overlay": "#12201b",
-        "muted": "#475e55",
-        "subtext": "#829c91",
-        "text": "#e2ece8",
+        "surface": "#070c0a",
+        "overlay": "#111f1a",
+        "muted": "#445c52",
+        "subtext": "#809c90",
+        "text": "#e1ede8",
         "accent": "#10b981",
-        "secondary": "#38bdf8",
-        "red": "#f43f5e",
+        "tone2": "#34d399",
+        "tone3": "#8ce6c3",
+        "tone4": "#2b9e88",
+        "tone5": "#8fb0a2",
+        "red": "#34d399",
         "keyboard": "#10b981",
     },
     "mono": {
@@ -63,11 +75,14 @@ PALETTES = {
         "surface": "#0a0a0c",
         "overlay": "#18181c",
         "muted": "#52525b",
-        "subtext": "#9494a0",
+        "subtext": "#8e8e98",
         "text": "#e4e4e7",
-        "accent": "#e4e4e7",
-        "secondary": "#a1a1aa",
-        "red": "#f43f5e",
+        "accent": "#f4f4f5",
+        "tone2": "#d4d4d8",
+        "tone3": "#a1a1aa",
+        "tone4": "#b8b8c2",
+        "tone5": "#7c7c86",
+        "red": "#d4d4d8",
         "keyboard": "#d4d4d8",
     },
 }
@@ -81,6 +96,7 @@ def render_all(palette_name, templates_dir, state_dir):
         p = dict(PALETTES["mono"])
         p["name"] = f"Obsidian {palette_name}"
         p["accent"] = palette_name.lower()
+        p["tone2"] = palette_name.lower()
         p["keyboard"] = palette_name.lower()
         slug = "custom"
     else:
@@ -100,10 +116,12 @@ def render_all(palette_name, templates_dir, state_dir):
         "{{colors.on_surface.default.hex_stripped}}": p["text"][1:],
         "{{colors.primary.default.hex}}": p["accent"],
         "{{colors.primary.default.hex_stripped}}": p["accent"][1:],
-        "{{colors.secondary.default.hex}}": p["secondary"],
-        "{{colors.secondary.default.hex_stripped}}": p["secondary"][1:],
-        "{{colors.tertiary.default.hex}}": p["secondary"],
-        "{{colors.tertiary.default.hex_stripped}}": p["secondary"][1:],
+        "{{colors.secondary.default.hex}}": p["tone2"],
+        "{{colors.secondary.default.hex_stripped}}": p["tone2"][1:],
+        "{{colors.tertiary.default.hex}}": p["tone3"],
+        "{{colors.tertiary.default.hex_stripped}}": p["tone3"][1:],
+        "{{colors.tone4.hex}}": p["tone4"],
+        "{{colors.tone5.hex}}": p["tone5"],
         "{{colors.error.default.hex}}": p["red"],
         "{{colors.error.default.hex_stripped}}": p["red"][1:],
         "{{colors.source_color.default.hex}}": p["keyboard"],
@@ -134,7 +152,6 @@ def render_all(palette_name, templates_dir, state_dir):
             text = json.dumps(data, indent=2) + "\n"
         (state_dir / dst_name).write_text(text)
 
-    # gtk4 shares gtk3
     (state_dir / "gtk4.css").write_text((state_dir / "gtk3.css").read_text())
 
 
