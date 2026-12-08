@@ -99,7 +99,7 @@ in
     font-size = 11.5
     font-thicken = true
 
-    background-opacity = 0.80
+    background-opacity = 0.88
     window-decoration = false
     window-padding-x = 16
     window-padding-y = 14

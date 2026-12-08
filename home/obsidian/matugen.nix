@@ -90,7 +90,7 @@ let
       state_dir=${lib.escapeShellArg state}
       wall_dir=${lib.escapeShellArg wallDir}
       matugen_cfg=${lib.escapeShellArg matugenConfig}
-      default_wall="$wall_dir/obsidian-crimson.jpg"
+      default_wall="$wall_dir/obsidian-crimson.png"
 
       mkdir -p "$state_dir"
 
@@ -175,7 +175,7 @@ let
           esac
           ;;
         crimson|glacier|violet|emerald)
-          run_matugen_image "$wall_dir/obsidian-$cmd.jpg"
+          run_matugen_image "$wall_dir/obsidian-$cmd.png"
           ;;
         mono)
           run_matugen_color "#e4e4e7" "scheme-monochrome"
@@ -216,10 +216,10 @@ in
 
   # Bundled OLED wallpapers (drop any extra images into ~/Pictures/Wallpapers/Obsidian).
   home.file = {
-    "Pictures/Wallpapers/Obsidian/obsidian-crimson.jpg".source = ./wallpapers/obsidian-crimson.jpg;
-    "Pictures/Wallpapers/Obsidian/obsidian-glacier.jpg".source = ./wallpapers/obsidian-glacier.jpg;
-    "Pictures/Wallpapers/Obsidian/obsidian-violet.jpg".source = ./wallpapers/obsidian-violet.jpg;
-    "Pictures/Wallpapers/Obsidian/obsidian-emerald.jpg".source = ./wallpapers/obsidian-emerald.jpg;
+    "Pictures/Wallpapers/Obsidian/obsidian-crimson.png".source = ./wallpapers/obsidian-crimson.png;
+    "Pictures/Wallpapers/Obsidian/obsidian-glacier.png".source = ./wallpapers/obsidian-glacier.png;
+    "Pictures/Wallpapers/Obsidian/obsidian-violet.png".source = ./wallpapers/obsidian-violet.png;
+    "Pictures/Wallpapers/Obsidian/obsidian-emerald.png".source = ./wallpapers/obsidian-emerald.png;
   };
 
   # Use awww-daemon for smooth animated wallpaper transitions instead of hyprpaper.
