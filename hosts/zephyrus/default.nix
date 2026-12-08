@@ -115,6 +115,10 @@
       scipy
       pandas
       sympy
+      ipykernel
+      jupyterlab
+      jupytext
+      marimo
     ]))
   ];
 

@@ -6,6 +6,7 @@ in
   imports = [
     ./zed/fortran.nix
     ./zed/icons.nix
+    ./zed/notebooks.nix
   ];
 
   programs.zed-editor = {

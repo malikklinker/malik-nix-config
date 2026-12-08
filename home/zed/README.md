@@ -79,8 +79,28 @@ Zed runs `ty` and `ruff` from the Nix store with `basedpyright` and `pyright`
 disabled. `ty` automatically discovers project virtual environments (such as
 `.venv` created by `uv`) and falls back to the system Python environment
 (`/run/current-system/sw/bin/python3`, which includes NumPy, Matplotlib, SciPy,
-pandas, and SymPy). Override the active environment per project via
-`pyproject.toml` (`[tool.ty.environment]`) or Zed's `toolchain: select` picker.
+pandas, SymPy, Marimo, ipykernel, JupyterLab, and Jupytext). Override the active
+environment per project via `pyproject.toml` (`[tool.ty.environment]`) or Zed's
+`toolchain: select` picker.
+
+## Notebooks and REPL
+
+`notebooks.nix` registers the system Python environment as the `python3-system`
+Jupyter kernel (`~/.local/share/jupyter/kernels/python3-system/kernel.json`) and
+enables Zed's built-in REPL:
+
+- **Zed inline REPL:** Split any `.py` file into cells with `# %%` and press
+  `Ctrl+Shift+Enter` (`repl: run`) to execute the current cell or selection with
+  inline output, Matplotlib plots, and SymPy expressions. Use `repl: clear outputs`
+  to clear inline results, or `repl: sessions` to switch to a project `.venv`
+  kernel.
+- **Marimo (reactive `.py` notebooks):** Run `marimo new` for a blank browser
+  scratchpad or `marimo edit --watch file.py` to edit a notebook in the browser
+  while live-reloading edits made in Zed. Both are also available from Zed's
+  task picker (`Alt+Shift+T`).
+- **JupyterLab (`.ipynb` files):** Run `jupyter lab` (or the `JupyterLab: Open in
+  project` Zed task) when working directly with `.ipynb` files. `jupytext` is
+  also installed for pairing or converting `.ipynb` and `.py` files.
 
 `icons.nix` pins the Material icon theme with all file and folder icons recolored
 to the desktop's muted blue-gray (`#8a98aa`). Shapes and transparency are retained.

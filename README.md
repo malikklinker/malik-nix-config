@@ -106,7 +106,7 @@ Python environment; it does not override the system's dependency graph.
 
 | Track unstable | Keep stable |
 | --- | --- |
-| Vivaldi, Zed, Helix, Neovim, Kitty, Zoom, Pear, Zathura, Prism Launcher | Kernel 6.18, NVIDIA, Mesa (64/32-bit), firmware |
+| Firefox, Vivaldi, Zed, Helix, Neovim, Kitty, Zoom, Pear, Zathura, Prism Launcher | Kernel 6.18, NVIDIA, Mesa (64/32-bit), firmware |
 | Quickshell, Walker + Elephant, Git, Codex, Fastfetch, CLI search tools | SDDM + KWin, GRUB, screen locker; Fish for completion-generator compatibility |
 | GCC/GFortran, Clang/clangd, Rust/Cargo/Clippy/rustfmt/rust-analyzer + Rust sources, Zig + ZLS | PipeWire/WirePlumber, NetworkManager, Bluetooth, power/hibernate services, system Python used by service helpers |
 | Node.js, scientific Python + NumPy/SciPy/pandas/Matplotlib/SymPy, CMake/Ninja, language servers and formatters | TeX Live distribution and document tooling; `texlab` itself follows unstable |
@@ -217,13 +217,14 @@ Boot time after restoring CPU speed still needs a subsequent boot measurement.
 
 ## Desktop controls
 
-Vivaldi is the default web browser, with native Wayland support and Widevine.
-Its UI uses the shared desktop palette, JetBrainsMono Nerd Font,
-square controls, and an accent line on the active tab. The stylesheet is bundled
-with the desktop theme assets and loaded automatically. After changing
-palettes with `theme-set`, fully quit and reopen Vivaldi to refresh its colors.
-LibreWolf profile data is left in place; use Vivaldi's import tools for bookmarks
-if needed. Browser styling lives in `home/vivaldi/desktop.css`.
+Firefox is the default web browser, configured with native Wayland support,
+Tridactyl (with native messaging for `~/.config/tridactyl/tridactylrc` and
+`Ctrl-i` editing in Kitty + Neovim), and uBlock Origin. Its UI (`userChrome.css`),
+new-tab page (`userContent.css`), and Tridactyl command bar/hints all pull colors
+from `theme-set` (`~/.local/state/desktop-theme/firefox-palette.css` and
+`tridactyl.css`). After changing palettes with `theme-set`, restart Firefox to
+refresh `userChrome.css` and run `:colourscheme desktop` in Tridactyl if needed.
+Vivaldi remains installed as a themed Chromium fallback (`home/vivaldi/desktop.css`).
 
 Hyprland uses Super+Return for Kitty, Super+Space for Walker, Super+Q to
 close a window, Super+F for fullscreen, Super+V for floating, and Super+L to lock.

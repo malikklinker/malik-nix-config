@@ -55,7 +55,7 @@ in
     ./theme.nix
     ./music.nix
     ./vivaldi.nix
-    ./qutebrowser.nix
+    ./firefox.nix
     ./audio.nix
     ./hardware.nix
     ./updates.nix

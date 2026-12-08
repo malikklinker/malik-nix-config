@@ -31,15 +31,4 @@ in
       "--enable-features=VivaldiCssMods"
     ];
   };
-
-  home.sessionVariables.BROWSER = "vivaldi";
-  xdg.mimeApps = {
-    enable = true;
-    defaultApplications = {
-      "text/html" = [ "vivaldi.desktop" ];
-      "application/xhtml+xml" = [ "vivaldi.desktop" ];
-      "x-scheme-handler/http" = [ "vivaldi.desktop" ];
-      "x-scheme-handler/https" = [ "vivaldi.desktop" ];
-    };
-  };
 }
