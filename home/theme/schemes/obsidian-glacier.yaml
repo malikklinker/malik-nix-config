@@ -1,0 +1,25 @@
+system: base16
+name: Obsidian Glacier
+author: Malik
+variant: dark
+palette:
+  base00: '#020305'
+  base01: '#090c12'
+  base02: '#151c28'
+  base03: '#4c596d'
+  base04: '#8896ab'
+  base05: '#dfe6f0'
+  base06: '#f0f4fa'
+  base07: '#ffffff'
+  base08: '#f43f5e'
+  base09: '#818cf8'
+  base0A: '#a5b4fc'
+  base0B: '#2dd4bf'
+  base0C: '#67e8f9'
+  base0D: '#38bdf8'
+  base0E: '#7dd3fc'
+  base0F: '#0284c7'
+desktop-roles:
+  accent: base0D
+  secondary: base0E
+keyboard: '#38bdf8'

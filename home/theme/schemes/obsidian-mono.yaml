@@ -1,0 +1,25 @@
+system: base16
+name: Obsidian Mono
+author: Malik
+variant: dark
+palette:
+  base00: '#020203'
+  base01: '#0a0a0c'
+  base02: '#18181c'
+  base03: '#52525b'
+  base04: '#9494a0'
+  base05: '#e4e4e7'
+  base06: '#f4f4f5'
+  base07: '#ffffff'
+  base08: '#f43f5e'
+  base09: '#a1a1aa'
+  base0A: '#d4d4d8'
+  base0B: '#34d399'
+  base0C: '#67e8f9'
+  base0D: '#cbd5e1'
+  base0E: '#e4e4e7'
+  base0F: '#71717a'
+desktop-roles:
+  accent: base0E
+  secondary: base0D
+keyboard: '#d4d4d8'

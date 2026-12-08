@@ -107,10 +107,10 @@ in
   '';
   programs.fish.enable = true;
   programs.fish.package = userPkgs.fish;
-  programs.fish.interactiveShellInit = ''
+  programs.fish.interactiveShellInit = lib.mkIf (config.desktopTheme.style == "default") ''
     source ${userPkgs.fish}/share/fish/prompts/scales.fish
   '';
-  programs.fish.functions.fish_greeting = ''
+  programs.fish.functions.fish_greeting = lib.mkDefault ''
     if test -t 1; and test "$TERM" != dumb
       ${userPkgs.fastfetch}/bin/fastfetch
     end

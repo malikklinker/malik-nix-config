@@ -49,13 +49,14 @@ def reload_apps(theme, assets):
     run(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", preference])
     gtk_theme = "Adwaita-dark" if theme["variant"] == "dark" else "Adwaita"
     run(["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", gtk_theme])
-    processes = run(["pgrep", "-u", str(os.getuid()), "-x", "kitty"])
-    if processes and processes.returncode == 0:
-        for pid in processes.stdout.split():
-            try:
-                os.kill(int(pid), signal.SIGUSR1)
-            except ProcessLookupError:
-                pass
+    for proc_name, sig in [("kitty", signal.SIGUSR1), ("ghostty", signal.SIGUSR2)]:
+        processes = run(["pgrep", "-u", str(os.getuid()), "-x", proc_name])
+        if processes and processes.returncode == 0:
+            for pid in processes.stdout.split():
+                try:
+                    os.kill(int(pid), sig)
+                except ProcessLookupError:
+                    pass
 
 
 def blend_hex(base, tint, alpha):
@@ -388,8 +389,34 @@ def helix_theme(theme):
     return "\n".join(f'{json.dumps(key)} = {value(style)}' for key, style in styles.items()) + "\n"
 
 
-def fastfetch_config(theme, assets):
+def fastfetch_config(theme, assets, style="default"):
     """Per-theme Fastfetch config using the theme's ASCII art and ANSI roles."""
+    if style == "obsidian":
+        return {
+            "logo": {"type": "none"},
+            "display": {
+                "separator": "  ",
+                "color": {
+                    "keys": "magenta",
+                    "title": "white",
+                },
+            },
+            "modules": [
+                "title",
+                "break",
+                "os",
+                "kernel",
+                "wm",
+                "terminal",
+                "shell",
+                "cpu",
+                "gpu",
+                "memory",
+                "uptime",
+                "break",
+                "colors",
+            ],
+        }
     is_amethyst = theme["slug"] == "void-amethyst"
     logo_file = "amethyst-peaks.txt" if is_amethyst else "starry-sky.txt"
     return {
@@ -433,7 +460,7 @@ def fastfetch_config(theme, assets):
     }
 
 
-def apply_theme(theme, state, assets):
+def apply_theme(theme, state, assets, style="default"):
     palette, colors = theme["palette"], theme["colors"]
     if not all(re.fullmatch(r"#[0-9a-fA-F]{6}", value) for value in palette.values()):
         raise ValueError("Invalid theme color")
@@ -473,18 +500,53 @@ def apply_theme(theme, state, assets):
     ]
     atomic_write(state / "kitty.conf", "\n".join(kitty) + "\n")
 
-    def border(role):
-        return f"rgba({colors[role][1:]}ff)"
+    ghostty = [f"palette = {i}={palette[key]}" for i, key in enumerate(ansi)]
+    ghostty += [
+        f"background = {colors['background']}",
+        f"foreground = {colors['text']}",
+        f"cursor-color = {colors['accent']}",
+        f"cursor-text = {colors['background']}",
+        f"selection-background = {colors['overlay']}",
+        f"selection-foreground = {colors['text']}",
+    ]
+    atomic_write(state / "ghostty.conf", "\n".join(ghostty) + "\n")
+
+    atomic_write(
+        state / "hyprlock-colors.conf",
+        "\n".join(
+            [
+                f"$bg = rgb({colors['background'][1:]})",
+                f"$surface = rgba({colors['surface'][1:]}cc)",
+                f"$overlay = rgba({colors['overlay'][1:]}99)",
+                f"$text = rgb({colors['text'][1:]})",
+                f"$subtext = rgb({colors['subtext'][1:]})",
+                f"$accent = rgb({colors['accent'][1:]})",
+                f"$accent_dim = rgba({colors['accent'][1:]}88)",
+                f"$red = rgb({colors['red'][1:]})",
+                "",
+            ]
+        ),
+    )
+
+    def border(role, alpha="ff"):
+        return f"rgba({colors[role][1:]}{alpha})"
 
     atomic_write(
         state / "hyprland.lua",
         'return { active_border = "'
-        + border("accent")
+        + border("accent", "cc" if style == "obsidian" else "ff")
+        + '", active_border_2 = "'
+        + border("secondary", "66" if style == "obsidian" else "ff")
         + '", inactive_border = "'
-        + border("overlay")
+        + border("overlay", "55" if style == "obsidian" else "ff")
         + '" }\n',
     )
-    css = (assets / "walker.css.in").read_text()
+    walker_template = (
+        assets / "walker-obsidian.css.in"
+        if style == "obsidian" and (assets / "walker-obsidian.css.in").exists()
+        else assets / "walker.css.in"
+    )
+    css = walker_template.read_text()
     for role, value in colors.items():
         css = css.replace("@" + role.upper() + "@", value)
     atomic_write(state / "walker.css", css)
@@ -508,25 +570,38 @@ def apply_theme(theme, state, assets):
     for role, value in colors.items():
         tridactyl_css = tridactyl_css.replace("@" + role.upper() + "@", value)
     atomic_write(state / "tridactyl.css", tridactyl_css)
-    atomic_write(
-        state / "mako.conf",
-        "\n".join(
-            [
-                "font=JetBrainsMono Nerd Font 11",
-                f"background-color={colors['background']}",
-                f"text-color={colors['text']}",
-                f"border-color={colors['accent']}",
-                "border-size=2",
-                "border-radius=0",
-                "padding=12",
-                "default-timeout=5000",
-                "[urgency=critical]",
-                f"border-color={colors['red']}",
-                "default-timeout=0",
-                "",
-            ]
-        ),
-    )
+    if style == "obsidian":
+        mako_lines = [
+            "font=Inter 11",
+            f"background-color={colors['background']}cc",
+            f"text-color={colors['text']}",
+            f"border-color={colors['accent']}88",
+            "border-size=1",
+            "border-radius=12",
+            "padding=14",
+            "margin=14",
+            "default-timeout=5000",
+            "[urgency=critical]",
+            f"border-color={colors['red']}",
+            "default-timeout=0",
+            "",
+        ]
+    else:
+        mako_lines = [
+            "font=JetBrainsMono Nerd Font 11",
+            f"background-color={colors['background']}",
+            f"text-color={colors['text']}",
+            f"border-color={colors['accent']}",
+            "border-size=2",
+            "border-radius=0",
+            "padding=12",
+            "default-timeout=5000",
+            "[urgency=critical]",
+            f"border-color={colors['red']}",
+            "default-timeout=0",
+            "",
+        ]
+    atomic_write(state / "mako.conf", "\n".join(mako_lines))
     gtk_roles = {
         "window_bg_color": "background",
         "window_fg_color": "text",
@@ -567,7 +642,7 @@ def apply_theme(theme, state, assets):
     atomic_write(state / "helix.toml", helix_theme(theme))
     atomic_write(
         state / "fastfetch.jsonc",
-        json.dumps(fastfetch_config(theme, assets), indent=2) + "\n",
+        json.dumps(fastfetch_config(theme, assets, style=style), indent=2) + "\n",
     )
     wallpaper = assets / "wallpapers" / f"{theme['slug']}.png"
     link = state / "wallpaper.png"
@@ -594,6 +669,11 @@ def main():
     parser.add_argument("scheme", nargs="?")
     parser.add_argument("--assets", type=Path, required=True, help=argparse.SUPPRESS)
     parser.add_argument("--tinty", required=True, help=argparse.SUPPRESS)
+    parser.add_argument("--style", default="default", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--default-scheme", default="catppuccin-mocha", help=argparse.SUPPRESS
+    )
+    parser.add_argument("--quickshell-config", default="mocha", help=argparse.SUPPRESS)
     parser.add_argument("--apply", type=Path, help=argparse.SUPPRESS)
     parser.add_argument(
         "--restore", action="store_true", help="reapply the saved palette"
@@ -624,7 +704,9 @@ def main():
     if args.no_reload:
         os.environ["DESKTOP_THEME_NO_RELOAD"] = "1"
     if args.apply:
-        apply_theme(json.loads(args.apply.read_text()), state, args.assets)
+        apply_theme(
+            json.loads(args.apply.read_text()), state, args.assets, style=args.style
+        )
         return
     if args.list:
         print("\n".join(theme["slug"] for theme in catalog))
@@ -633,15 +715,28 @@ def main():
         print(
             json.loads((state / "theme.json").read_text())["slug"]
             if (state / "theme.json").exists()
-            else "catppuccin-mocha"
+            else args.default_scheme
         )
         return
     if not args.scheme and not args.restore:
         result = subprocess.run(
-            ["quickshell", "ipc", "-c", "mocha", "call", "theme", "openPicker"]
+            [
+                "quickshell",
+                "ipc",
+                "-c",
+                args.quickshell_config,
+                "call",
+                "theme",
+                "openPicker",
+            ]
         )
         raise SystemExit(result.returncode)
     aliases = {
+        "crimson": "obsidian-crimson",
+        "glacier": "obsidian-glacier",
+        "violet": "obsidian-violet",
+        "emerald": "obsidian-emerald",
+        "mono": "obsidian-mono",
         "amethyst": "void-amethyst",
         "void": "void-amethyst",
         "pitch": "void-amethyst",
@@ -661,7 +756,7 @@ def main():
             scheme = (
                 json.loads((state / "theme.json").read_text())["slug"]
                 if (state / "theme.json").exists()
-                else "catppuccin-mocha"
+                else args.default_scheme
             )
         scheme = aliases.get(scheme, scheme)
         selected = next(

@@ -1,0 +1,25 @@
+system: base16
+name: Obsidian Violet
+author: Malik
+variant: dark
+palette:
+  base00: '#030206'
+  base01: '#0b0912'
+  base02: '#191528'
+  base03: '#554c72'
+  base04: '#8f86ad'
+  base05: '#e3dff0'
+  base06: '#f2effa'
+  base07: '#ffffff'
+  base08: '#f43f5e'
+  base09: '#e879f9'
+  base0A: '#c4b5fd'
+  base0B: '#2dd4bf'
+  base0C: '#67e8f9'
+  base0D: '#818cf8'
+  base0E: '#a855f7'
+  base0F: '#7e22ce'
+desktop-roles:
+  accent: base0E
+  secondary: base0B
+keyboard: '#9333ea'

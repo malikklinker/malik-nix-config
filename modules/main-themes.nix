@@ -1,6 +1,11 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
+  obsidianWallpapers = pkgs.runCommand "obsidian-wallpapers" {
+    nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.pillow p.numpy ])) ];
+  } ''
+    python ${../home/obsidian/make_wallpapers.py} "$out"
+  '';
   themes = {
     midnight-blue = {
       slug = "midnight-blue";
@@ -47,6 +52,29 @@ let
       secondary = "#e87bc1";
       yellow = "#dec487";
       red = "#ec6a98";
+    };
+    obsidian-crimson = {
+      slug = "obsidian-crimson";
+      name = "Obsidian";
+      spacedName = "O B S I D I A N";
+      tagline = "";
+      description = "OLED monochrome glass with a restrained crimson accent.";
+      wallpaper = "${obsidianWallpapers}/obsidian-crimson.png";
+      bg = "#020204";
+      bgHex = "020204";
+      surface = "#0a0a0e";
+      surfaceHex = "0a0a0e";
+      overlay = "#181820";
+      border = "#242430";
+      muted = "#525263";
+      subtext = "#8e8ea0";
+      text = "#e2e4ea";
+      bright = "#ffffff";
+      accent = "#f43f5e";
+      accentHover = "#fb7185";
+      secondary = "#94a3b8";
+      yellow = "#c4b5fd";
+      red = "#f43f5e";
     };
   };
 in

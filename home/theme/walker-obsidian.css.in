@@ -1,0 +1,60 @@
+@define-color window_bg_color alpha(@BACKGROUND@, 0.80);
+@define-color surface_bg_color alpha(@SURFACE@, 0.72);
+@define-color overlay_bg_color alpha(@OVERLAY@, 0.78);
+@define-color accent_bg_color @ACCENT@;
+@define-color theme_fg_color @TEXT@;
+@define-color error_bg_color @RED@;
+@define-color error_fg_color @BACKGROUND@;
+
+* {
+  all: unset;
+  font-family: "Inter", "GeistMono Nerd Font", sans-serif;
+  font-size: 14px;
+}
+
+.box-wrapper {
+  background: @window_bg_color;
+  color: @theme_fg_color;
+  border: 1px solid alpha(@TEXT@, 0.12);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+
+.input {
+  background: @surface_bg_color;
+  color: @theme_fg_color;
+  caret-color: @ACCENT@;
+  border: 1px solid alpha(@TEXT@, 0.10);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 6px;
+}
+
+.input:focus {
+  border-color: alpha(@ACCENT@, 0.65);
+}
+
+.list, .item-text {
+  color: @theme_fg_color;
+}
+
+.item-box {
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin: 2px 0;
+}
+
+child:selected .item-box, row:selected .item-box {
+  background: @overlay_bg_color;
+  border: 1px solid alpha(@ACCENT@, 0.45);
+}
+
+.item-subtext, .placeholder, .elephant-hint {
+  color: @SUBTEXT@;
+  font-size: 12px;
+}
+
+scrollbar {
+  opacity: 0;
+}

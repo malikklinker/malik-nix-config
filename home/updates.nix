@@ -1,12 +1,14 @@
 {
   config,
+  lib,
   pkgs,
   userPkgs,
   ...
 }:
 let
+  cfg = config.osUpdate;
   flakeDir = "${config.home.homeDirectory}/malik-nix-config";
-  host = "zephyrus";
+  host = cfg.host;
 
   osUpdate = pkgs.writeShellApplication {
     name = "os-update";
@@ -16,7 +18,7 @@ let
       pkgs.nh
       pkgs.systemd
       pkgs.util-linux
-      userPkgs.kitty
+      (if cfg.terminal == "ghostty" then userPkgs.ghostty else userPkgs.kitty)
     ];
     text = ''
       flake_dir=${pkgs.lib.escapeShellArg flakeDir}
@@ -35,7 +37,12 @@ let
       done
 
       if (( force_window )) || [[ ! -t 0 || ! -t 1 ]]; then
-        exec kitty --class os-update --title "OS Updates" -- "$0" --in-window "''${args[@]}"
+        ${
+          if cfg.terminal == "ghostty" then
+            ''exec ghostty --class=os-update --title="OS Updates" -e "$0" --in-window "''${args[@]}"''
+          else
+            ''exec kitty --class os-update --title "OS Updates" -- "$0" --in-window "''${args[@]}"''
+        }
       fi
 
       bold=$'\033[1m'
@@ -173,22 +180,37 @@ let
   };
 in
 {
-  programs.nh = {
-    enable = true;
-    flake = flakeDir;
+  options.osUpdate = {
+    host = lib.mkOption {
+      type = lib.types.str;
+      default = "zephyrus";
+      description = "Flake nixosConfigurations output targeted by os-update.";
+    };
+    terminal = lib.mkOption {
+      type = lib.types.enum [ "kitty" "ghostty" ];
+      default = "kitty";
+      description = "Terminal used when opening os-update in a window.";
+    };
   };
 
-  home.packages = [ osUpdate ];
+  config = {
+    programs.nh = {
+      enable = true;
+      flake = flakeDir;
+    };
 
-  xdg.desktopEntries.os-update = {
-    name = "OS Updates";
-    comment = "Update, review, and apply NixOS generations";
-    exec = "${osUpdate}/bin/os-update --window";
-    icon = "system-software-update";
-    terminal = false;
-    categories = [
-      "System"
-      "Settings"
-    ];
+    home.packages = [ osUpdate ];
+
+    xdg.desktopEntries.os-update = {
+      name = "OS Updates";
+      comment = "Update, review, and apply NixOS generations";
+      exec = "${osUpdate}/bin/os-update --window";
+      icon = "system-software-update";
+      terminal = false;
+      categories = [
+        "System"
+        "Settings"
+      ];
+    };
   };
 }

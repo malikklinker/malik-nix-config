@@ -16,6 +16,11 @@ main_themes = [
 ]
 favorites = [
     *main_themes,
+    "obsidian-crimson",
+    "obsidian-glacier",
+    "obsidian-violet",
+    "obsidian-emerald",
+    "obsidian-mono",
     "catppuccin-mocha",
     "catppuccin-latte",
     "catppuccin-frappe",

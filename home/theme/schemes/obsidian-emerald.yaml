@@ -1,0 +1,25 @@
+system: base16
+name: Obsidian Emerald
+author: Malik
+variant: dark
+palette:
+  base00: '#020403'
+  base01: '#080f0c'
+  base02: '#13221c'
+  base03: '#476156'
+  base04: '#829c91'
+  base05: '#ddeae4'
+  base06: '#eef6f2'
+  base07: '#ffffff'
+  base08: '#f43f5e'
+  base09: '#2dd4bf'
+  base0A: '#6ee7b7'
+  base0B: '#10b981'
+  base0C: '#38bdf8'
+  base0D: '#34d399'
+  base0E: '#10b981'
+  base0F: '#059669'
+desktop-roles:
+  accent: base0B
+  secondary: base0C
+keyboard: '#10b981'

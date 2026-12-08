@@ -26,26 +26,45 @@
       codex-desktop-linux,
       ...
     }:
+    let
+      mkHost =
+        {
+          extraSystemModules ? [ ],
+          extraHomeModules ? [ ],
+        }:
+        nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./hosts/zephyrus
+            home-manager.nixosModules.home-manager
+            (
+              { pkgs, ... }:
+              {
+                home-manager.useGlobalPkgs = true;
+                home-manager.useUserPackages = true;
+                # Preserve pre-existing desktop configuration during activation.
+                # Numbered backups also allow a later migration to run safely.
+                home-manager.backupCommand = pkgs.writeShellScript "home-manager-backup" ''
+                  exec ${pkgs.coreutils}/bin/mv --backup=numbered -- "$1" "$1.before-home-manager"
+                '';
+                home-manager.extraSpecialArgs = { inherit inputs; };
+                home-manager.sharedModules = [ codex-desktop-linux.homeManagerModules.default ];
+                home-manager.users.malikk = {
+                  imports = [ ./home/malikk.nix ] ++ extraHomeModules;
+                };
+              }
+            )
+          ]
+          ++ extraSystemModules;
+        };
+    in
     {
-      nixosConfigurations.zephyrus = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./hosts/zephyrus
-          home-manager.nixosModules.home-manager
-          ({ pkgs, ... }: {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            # Preserve pre-existing desktop configuration during activation.
-            # Numbered backups also allow a later migration to run safely.
-            home-manager.backupCommand = pkgs.writeShellScript "home-manager-backup" ''
-              exec ${pkgs.coreutils}/bin/mv --backup=numbered -- "$1" "$1.before-home-manager"
-            '';
-            home-manager.extraSpecialArgs = { inherit inputs; };
-            home-manager.sharedModules = [ codex-desktop-linux.homeManagerModules.default ];
-            home-manager.users.malikk = import ./home/malikk.nix;
-          })
-        ];
+      nixosConfigurations.zephyrus = mkHost { };
+
+      nixosConfigurations.obsidian = mkHost {
+        extraSystemModules = [ ./hosts/obsidian.nix ];
+        extraHomeModules = [ ./home/obsidian ];
       };
 
       # Compatibility alias for the former SDDM trial configuration.

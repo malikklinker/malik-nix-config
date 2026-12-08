@@ -6,11 +6,17 @@
 }:
 
 let
+  cfg = config.desktopTheme;
   state = "${config.xdg.stateHome}/desktop-theme";
-  python = pkgs.python3.withPackages (p: [ p.pyyaml ]);
+  python = pkgs.python3.withPackages (p: [
+    p.pyyaml
+    p.pillow
+    p.numpy
+  ]);
   presets = pkgs.runCommand "desktop-theme-presets" { nativeBuildInputs = [ python ]; } ''
     python ${./theme/build_presets.py} ${pkgs.base16-schemes}/share/themes "$out" ${./theme/schemes}
     cp ${./theme/walker.css.in} "$out/walker.css.in"
+    cp ${./theme/walker-obsidian.css.in} "$out/walker-obsidian.css.in"
     cp ${./theme/pear.css.in} "$out/pear.css.in"
     cp ${./theme/vivaldi.css.in} "$out/vivaldi.css.in"
     cp ${./theme/thunar.css.in} "$out/thunar.css.in"
@@ -20,6 +26,7 @@ let
     mkdir -p "$out/wallpapers" "$out/fastfetch"
     cp ${./wallpapers/midnight-blue.png} "$out/wallpapers/midnight-blue.png"
     cp ${./wallpapers/void-amethyst.png} "$out/wallpapers/void-amethyst.png"
+    python ${./obsidian/make_wallpapers.py} "$out/wallpapers"
     cp ${./fastfetch/starry-sky.txt} "$out/fastfetch/starry-sky.txt"
     cp ${./fastfetch/amethyst-peaks.txt} "$out/fastfetch/amethyst-peaks.txt"
   '';
@@ -35,11 +42,36 @@ let
       pkgs.quickshell
     ];
     text = ''
-      exec python3 ${./theme/theme_set.py} --assets ${presets} --tinty ${pkgs.tinty}/bin/tinty "$@"
+      exec python3 ${./theme/theme_set.py} \
+        --assets ${presets} \
+        --tinty ${pkgs.tinty}/bin/tinty \
+        --style ${lib.escapeShellArg cfg.style} \
+        --default-scheme ${lib.escapeShellArg cfg.defaultScheme} \
+        --quickshell-config ${lib.escapeShellArg cfg.quickshellConfig} \
+        "$@"
     '';
   };
 in
 {
+  options.desktopTheme = {
+    style = lib.mkOption {
+      type = lib.types.enum [ "default" "obsidian" ];
+      default = "default";
+      description = "Surface styling profile for theme-set generated configs.";
+    };
+    defaultScheme = lib.mkOption {
+      type = lib.types.str;
+      default = "void-amethyst";
+      description = "Default base16 scheme slug when no state is saved yet.";
+    };
+    quickshellConfig = lib.mkOption {
+      type = lib.types.str;
+      default = "mocha";
+      description = "Active Quickshell configuration name for IPC calls.";
+    };
+  };
+
+  config = {
   home.packages = [
     themeSet
     pkgs.tinty
@@ -49,7 +81,7 @@ in
     "desktop-theme/catalog.json".source = "${presets}/catalog.json";
     "fastfetch/config.jsonc".source = config.lib.file.mkOutOfStoreSymlink "${state}/fastfetch.jsonc";
     "desktop-theme/tinty.toml".source = (pkgs.formats.toml { }).generate "desktop-tinty.toml" {
-      default-scheme = "base16-void-amethyst";
+      default-scheme = "base16-${cfg.defaultScheme}";
       items = [
         {
           name = "desktop";
@@ -132,4 +164,5 @@ in
   };
   programs.kitty.extraConfig = "include ${state}/kitty.conf";
   services.mako.settings.include = "${state}/mako.conf";
+  };
 }
