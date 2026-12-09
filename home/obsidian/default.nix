@@ -126,9 +126,16 @@ in
   # Do not pop open Walker automatically on login; keep login calm and minimal.
   systemd.user.services.walker-open.Install.WantedBy = lib.mkForce [ ];
 
-  # Obsidian frosted-glass Firefox rice (replaces the sharp/boxy zephyrus CSS).
+  # Obsidian Zen/Arc-inspired Firefox rice (native vertical tabs + framed viewport).
   programs.firefox.profiles.default = {
-    settings."font.name.monospace.x-western" = lib.mkForce "GeistMono Nerd Font";
+    settings = {
+      "font.name.monospace.x-western" = lib.mkForce "GeistMono Nerd Font";
+      "sidebar.revamp" = true;
+      "sidebar.verticalTabs" = true;
+      "sidebar.expandOnHover" = true;
+      "sidebar.visibility" = "always-show";
+      "sidebar.main.tools" = "";
+    };
     userChrome = lib.mkForce (builtins.readFile ./firefox/userChrome.css);
     userContent = lib.mkForce (builtins.readFile ./firefox/userContent.css);
   };

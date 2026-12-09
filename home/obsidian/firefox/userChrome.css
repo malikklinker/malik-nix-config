@@ -1,4 +1,4 @@
-/* Obsidian OLED frosted-glass Firefox chrome (Arc/Zen-inspired restraint). */
+/* Obsidian Zen/Arc-inspired OLED Firefox rice (vertical tabs + framed viewport). */
 @import url("desktop-palette.css");
 
 :root {
@@ -20,26 +20,35 @@
   --toolbar-field-border-color: var(--hairline) !important;
   --toolbar-field-focus-background-color: var(--surface) !important;
   --toolbar-field-focus-color: var(--text) !important;
-  --toolbar-field-focus-border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important;
+  --toolbar-field-focus-border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
   --lwt-accent-color: var(--bg) !important;
   --lwt-text-color: var(--subtext) !important;
+  --sidebar-background-color: var(--bg) !important;
+  --sidebar-text-color: var(--text) !important;
+  --sidebar-border-color: transparent !important;
   --tab-selected-bgcolor: var(--surface) !important;
   --tab-selected-textcolor: var(--text) !important;
   --arrowpanel-background: color-mix(in srgb, var(--surface) 96%, black) !important;
   --arrowpanel-color: var(--text) !important;
   --arrowpanel-border-color: var(--hairline-strong) !important;
-  --chrome-content-separator-color: var(--hairline) !important;
+  --chrome-content-separator-color: transparent !important;
 
   --tab-border-radius: 10px !important;
   --toolbarbutton-border-radius: 9px !important;
   --urlbar-icon-border-radius: 8px !important;
   --arrowpanel-border-radius: 14px !important;
-  --tab-min-height: 30px !important;
-  --tab-block-margin: 4px !important;
+}
+
+#main-window,
+#browser,
+#navigator-toolbox,
+#sidebar-main,
+#sidebar-box {
+  background-color: var(--bg) !important;
 }
 
 #navigator-toolbox,
-#TabsToolbar,
+#sidebar-main,
 #nav-bar,
 menupopup,
 panel,
@@ -62,76 +71,28 @@ findbar {
 #alltabs-button,
 #PersonalToolbar,
 #pageActionButton,
-#star-button-box:not([open]) {
+#star-button-box:not([open]),
+#TabsToolbar {
   display: none !important;
 }
 
+/* Single ultra-slim top bar */
 #navigator-toolbox {
-  background-color: var(--bg) !important;
-  border-bottom: 1px solid var(--hairline) !important;
-  padding-inline: 6px !important;
+  border-bottom: none !important;
+  padding: 5px 8px 3px 8px !important;
 }
 
-/* Floating pill tabs */
-#TabsToolbar {
-  background-color: var(--bg) !important;
-  padding-top: 4px !important;
-  padding-bottom: 2px !important;
-}
-
-.tabbrowser-tab {
-  padding-inline: 2px !important;
-}
-
-.tab-background {
-  border-radius: 10px !important;
-  margin-block: 2px !important;
-  box-shadow: none !important;
-  background-color: transparent !important;
-  border: 1px solid transparent !important;
-  transition: background-color 140ms ease, border-color 140ms ease !important;
-}
-
-.tabbrowser-tab:hover .tab-background:not([selected]) {
-  background-color: color-mix(in srgb, var(--surface) 75%, transparent) !important;
-  border-color: var(--hairline) !important;
-}
-
-.tab-background[selected="true"] {
-  background-color: var(--surface) !important;
-  border-color: var(--hairline-strong) !important;
-  box-shadow: inset 0 -2px 0 0 color-mix(in srgb, var(--accent) 75%, transparent) !important;
-}
-
-.tab-label {
-  color: var(--subtext) !important;
-  font-weight: 450 !important;
-}
-
-.tabbrowser-tab[selected="true"] .tab-label {
-  color: var(--text) !important;
-  font-weight: 550 !important;
-}
-
-/* Hide tab close buttons until hovered for ultra-clean tabs */
-.tabbrowser-tab:not(:hover) .tab-close-button {
-  opacity: 0 !important;
-  transition: opacity 120ms ease !important;
-}
-.tabbrowser-tab:hover .tab-close-button {
-  opacity: 0.75 !important;
-}
-
-/* Sleek nav-bar with floating glass pill URL bar */
 #nav-bar {
   background-color: var(--bg) !important;
-  padding-block: 4px 6px !important;
-  padding-inline: 2px !important;
+  padding: 0 !important;
   box-shadow: none !important;
+  min-height: 36px !important;
 }
 
 #urlbar-container {
-  --urlbar-container-height: 34px !important;
+  --urlbar-container-height: 32px !important;
+  max-width: 680px !important;
+  margin-inline: auto !important;
 }
 
 #urlbar-background {
@@ -150,11 +111,10 @@ findbar {
 #urlbar[open="true"] > #urlbar-background {
   background-color: color-mix(in srgb, var(--surface) 96%, var(--bg)) !important;
   border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65) !important;
   outline: none !important;
 }
 
-/* Center URL text when idle for calm minimal aesthetic, left-align when typing */
 #urlbar:not([focused="true"]) #urlbar-input {
   text-align: center !important;
   color: var(--subtext) !important;
@@ -183,6 +143,68 @@ findbar {
   color: var(--secondary) !important;
 }
 
+/* Vertical tabs rail (Zen/Arc obsidian aesthetic) */
+#sidebar-main {
+  background-color: var(--bg) !important;
+  border-right: none !important;
+  padding: 4px 6px 8px 6px !important;
+}
+
+#vertical-tabs .tab-background {
+  border-radius: 10px !important;
+  margin-block: 2px !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+#vertical-tabs .tabbrowser-tab:hover .tab-background:not([selected]) {
+  background-color: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+  border-color: var(--hairline) !important;
+}
+
+#vertical-tabs .tab-background[selected="true"] {
+  background-color: var(--surface) !important;
+  border-color: var(--hairline-strong) !important;
+  box-shadow: inset 3px 0 0 0 var(--accent) !important;
+}
+
+#vertical-tabs .tab-label {
+  color: var(--subtext) !important;
+  font-weight: 450 !important;
+}
+
+#vertical-tabs .tabbrowser-tab[selected="true"] .tab-label {
+  color: var(--text) !important;
+  font-weight: 550 !important;
+}
+
+#vertical-tabs .tabbrowser-tab:not(:hover) .tab-close-button {
+  opacity: 0 !important;
+  transition: opacity 120ms ease !important;
+}
+
+#vertical-tabs .tabbrowser-tab:hover .tab-close-button {
+  opacity: 0.75 !important;
+}
+
+/* Zen/Arc framed rounded content viewport */
+#tabbrowser-tabbox {
+  margin: 2px 8px 8px 2px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--hairline) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
 /* Rounded buttons, menus, and findbar */
 toolbarbutton,
 .toolbarbutton-icon {
@@ -208,7 +230,7 @@ findbar {
   background-color: var(--bg) !important;
   color: var(--text) !important;
   border-top: 1px solid var(--hairline) !important;
-  padding: 4px 8px !important;
+  padding: 6px 10px !important;
 }
 
 .findbar-textbox {
