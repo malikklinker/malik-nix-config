@@ -33,12 +33,12 @@ in
         monitor =
         path = screenshot
         blur_passes = 4
-        blur_size = 8
-        noise = 0.015
-        contrast = 0.92
-        brightness = 0.52
-        vibrancy = 0.20
-        vibrancy_darkness = 0.25
+        blur_size = 14
+        noise = 0.028
+        contrast = 1.02
+        brightness = 0.68
+        vibrancy = 0.26
+        vibrancy_darkness = 0.22
       }
 
       label {
@@ -70,17 +70,17 @@ in
         dots_size = 0.22
         dots_spacing = 0.32
         dots_center = true
-        outer_color = $accent_dim
+        outer_color = $glass_border
         inner_color = $surface
         font_color = $text
         font_family = Inter
         fade_on_empty = false
-        placeholder_text = <span foreground="##8e8ea0">Password</span>
+        placeholder_text = Password
         hide_input = false
         rounding = -1
         check_color = $accent
         fail_color = $red
-        fail_text = <span foreground="##f43f5e">Try again</span>
+        fail_text = Try again
         capslock_color = $accent
         position = 0, -68
         halign = center

@@ -193,66 +193,66 @@ def main() -> None:
     bright = parse_hex(args.bright)
     accent = parse_hex(args.accent)
 
-    # 1. Floating sharp-edged obsidian glass panel (boot_menu & terminal-box)
+    # 1. Floating rounded frosted-glass panel (boot_menu & terminal-box)
     panel = render_box(
-        width=36,
-        height=36,
-        radius=0.0,
+        width=40,
+        height=40,
+        radius=12.0,
         fill_rgb=surface,
-        fill_alpha=0.82,
-        border_rgb=border,
-        border_alpha=0.90,
-        border_width=1.2,
-        top_highlight_rgb=accent,
-        top_highlight_alpha=0.55,
-    )
-    slice_9(args.out, "panel", 36, 36, panel, 10, 10)
-
-    # 2. Sharp selected boot entry bar with 3px left accent rail (matches Walker)
-    select = render_box(
-        width=32,
-        height=28,
-        radius=0.0,
-        fill_rgb=accent,
-        fill_alpha=0.16,
-        border_rgb=accent,
-        border_alpha=0.38,
-        border_width=1.0,
-        left_bar_rgb=accent,
-        left_bar_width=3.0,
-    )
-    slice_9(args.out, "select", 32, 28, select, 8, 8)
-
-    # 3. Razor-thin sharp progress bar track
-    bar_track = render_box(
-        width=16,
-        height=6,
-        radius=0.0,
-        fill_rgb=overlay,
         fill_alpha=0.70,
-        border_rgb=border,
-        border_alpha=0.50,
+        border_rgb=bright,
+        border_alpha=0.18,
+        border_width=1.2,
+        top_highlight_rgb=bright,
+        top_highlight_alpha=0.14,
+    )
+    slice_9(args.out, "panel", 40, 40, panel, 14, 14)
+
+    # 2. Rounded frosted pill for selected boot entry
+    select = render_box(
+        width=36,
+        height=30,
+        radius=9.0,
+        fill_rgb=accent,
+        fill_alpha=0.18,
+        border_rgb=accent,
+        border_alpha=0.48,
+        border_width=1.0,
+        top_highlight_rgb=bright,
+        top_highlight_alpha=0.10,
+    )
+    slice_9(args.out, "select", 36, 30, select, 11, 11)
+
+    # 3. Rounded glass progress bar track
+    bar_track = render_box(
+        width=18,
+        height=6,
+        radius=3.0,
+        fill_rgb=overlay,
+        fill_alpha=0.65,
+        border_rgb=bright,
+        border_alpha=0.16,
         border_width=1.0,
     )
-    slice_9(args.out, "bar", 16, 6, bar_track, 4, 2)
+    slice_9(args.out, "bar", 18, 6, bar_track, 5, 2)
 
-    # 4. Progress bar accent fill
+    # 4. Rounded progress bar accent fill
     bar_fill = render_box(
-        width=16,
+        width=18,
         height=6,
-        radius=0.0,
+        radius=3.0,
         fill_rgb=accent,
         fill_alpha=0.95,
     )
-    slice_9(args.out, "bar_hl", 16, 6, bar_fill, 4, 2)
+    slice_9(args.out, "bar_hl", 18, 6, bar_fill, 5, 2)
 
-    # 5. Sharp minimal scrollbar thumb
+    # 5. Rounded minimal scrollbar thumb
     thumb = render_box(
         width=6,
         height=18,
-        radius=0.0,
+        radius=3.0,
         fill_rgb=accent,
-        fill_alpha=0.60,
+        fill_alpha=0.65,
     )
     slice_9(args.out, "thumb", 6, 18, thumb, 2, 4)
 

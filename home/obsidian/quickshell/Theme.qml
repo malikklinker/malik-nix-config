@@ -36,10 +36,10 @@ Singleton {
   readonly property color red: current.colors.red
   readonly property color yellow: current.colors.yellow
 
-  readonly property color glass: alpha(background, 0.78)
-  readonly property color glassHeavy: alpha(background, 0.88)
-  readonly property color surfaceGlass: alpha(surface, 0.82)
-  readonly property color glassBorder: alpha(text, 0.12)
+  readonly property color glass: alpha(surface, 0.72)
+  readonly property color glassHeavy: alpha(surface, 0.84)
+  readonly property color surfaceGlass: alpha(overlay, 0.62)
+  readonly property color glassBorder: alpha(text, 0.15)
 
   FileView {
     path: `${root.configHome}/desktop-theme/catalog.json`

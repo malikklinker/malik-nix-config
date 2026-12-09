@@ -1,6 +1,7 @@
 :root {
   color-scheme: dark;
   --desktop-bg: #020204;
+  --desktop-background: #020204;
   --desktop-surface: {{colors.surface_container_high.default.hex}};
   --desktop-overlay: {{colors.surface_container_highest.default.hex}};
   --desktop-muted: {{colors.outline_variant.default.hex}};

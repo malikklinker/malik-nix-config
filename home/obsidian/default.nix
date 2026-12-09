@@ -99,7 +99,8 @@ in
     font-size = 11.5
     font-thicken = true
 
-    background-opacity = 0.78
+    background-opacity = 0.68
+    unfocused-split-opacity = 0.88
     window-decoration = false
     window-padding-x = 16
     window-padding-y = 14
@@ -124,4 +125,19 @@ in
 
   # Do not pop open Walker automatically on login; keep login calm and minimal.
   systemd.user.services.walker-open.Install.WantedBy = lib.mkForce [ ];
+
+  # Obsidian frosted-glass Firefox rice (replaces the sharp/boxy zephyrus CSS).
+  programs.firefox.profiles.default = {
+    settings."font.name.monospace.x-western" = lib.mkForce "GeistMono Nerd Font";
+    userChrome = lib.mkForce (builtins.readFile ./firefox/userChrome.css);
+    userContent = lib.mkForce (builtins.readFile ./firefox/userContent.css);
+  };
+  home.file = {
+    "${config.programs.firefox.configPath}/default/chrome/desktop-palette.css".source =
+      lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${state}/firefox-palette.css");
+    "${config.programs.firefox.configPath}/default/chrome/wallpaper.png".source =
+      lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${state}/wallpaper");
+  };
+  xdg.configFile."tridactyl/themes/desktop.css".source =
+    lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${state}/tridactyl.css");
 }

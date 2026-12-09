@@ -1,0 +1,42 @@
+:root {
+  --tridactyl-font-family: "GeistMono Nerd Font", monospace;
+  --tridactyl-font-size: 13px;
+  --tridactyl-bg: rgba(2, 2, 4, 0.92);
+  --tridactyl-fg: {{colors.on_surface.default.hex}};
+  --tridactyl-border-color: rgba(255, 255, 255, 0.12);
+  --tridactyl-status-font-size: 11px;
+  --tridactyl-status-bg: {{colors.surface_container_high.default.hex}};
+  --tridactyl-status-fg: {{colors.on_surface_variant.default.hex}};
+  --tridactyl-cmdl-bg: rgba(10, 8, 12, 0.96);
+  --tridactyl-cmdl-fg: {{colors.on_surface.default.hex}};
+  --tridactyl-cmplt-bg: rgba(2, 2, 4, 0.94);
+  --tridactyl-cmplt-fg: {{colors.on_surface.default.hex}};
+  --tridactyl-cmplt-border-top: 1px solid rgba(255, 255, 255, 0.10);
+  --tridactyl-of-bg: {{colors.surface_container_highest.default.hex}};
+  --tridactyl-of-fg: {{colors.on_surface.default.hex}};
+  --tridactyl-url-fg: {{colors.secondary.default.hex}};
+  --tridactyl-hintspan-bg: {{colors.primary.default.hex}};
+  --tridactyl-hintspan-fg: #020204;
+  --tridactyl-hint-outline: 1px solid {{colors.primary.default.hex}};
+  --tridactyl-hint-bg: rgba(255, 255, 255, 0.04);
+  --tridactyl-hint-active-bg: {{colors.surface_container_highest.default.hex}};
+  --tridactyl-hint-active-fg: {{colors.on_surface.default.hex}};
+  --tridactyl-hint-active-outline: 1px solid {{colors.primary.default.hex}};
+}
+
+#completions {
+  border-radius: 14px 14px 0 0 !important;
+  backdrop-filter: blur(18px) !important;
+}
+
+#tridactyl-input {
+  padding: 8px 14px !important;
+}
+
+span.TridactylHint {
+  border-radius: 5px !important;
+  padding: 1px 5px !important;
+  font-weight: 600 !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55) !important;
+}

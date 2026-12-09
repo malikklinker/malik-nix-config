@@ -135,6 +135,7 @@ let
           obsidian-glacier.*) apply_palette glacier ;;
           obsidian-violet.*)  apply_palette violet ;;
           obsidian-emerald.*) apply_palette emerald ;;
+          obsidian-sakura.*)  apply_palette sakura ;;
           *)
             if [ -f "$state_dir/last-palette" ]; then
               apply_palette "$(cat "$state_dir/last-palette")"
@@ -158,10 +159,10 @@ let
           apply_image "$2"
           ;;
         color)
-          [ -n "''${2:-}" ] || { echo "Usage: obsidian-theme color <crimson|glacier|violet|emerald|mono|#rrggbb>" >&2; exit 2; }
+          [ -n "''${2:-}" ] || { echo "Usage: obsidian-theme color <crimson|glacier|violet|emerald|sakura|mono|#rrggbb>" >&2; exit 2; }
           apply_palette "$2"
           ;;
-        crimson|glacier|violet|emerald)
+        crimson|glacier|violet|emerald|sakura)
           apply_image "$wall_dir/obsidian-$cmd.png"
           ;;
         mono)
@@ -180,7 +181,7 @@ let
           fi
           ;;
         *)
-          echo "Usage: obsidian-theme [crimson|glacier|violet|emerald|mono|image <path>|color <name|#hex>|list|restore]" >&2
+          echo "Usage: obsidian-theme [crimson|glacier|violet|emerald|sakura|mono|image <path>|color <name|#hex>|list|restore]" >&2
           exit 2
           ;;
       esac
@@ -200,6 +201,11 @@ in
     "Pictures/Wallpapers/Obsidian/obsidian-glacier.png".source = ./wallpapers/obsidian-glacier.png;
     "Pictures/Wallpapers/Obsidian/obsidian-violet.png".source = ./wallpapers/obsidian-violet.png;
     "Pictures/Wallpapers/Obsidian/obsidian-emerald.png".source = ./wallpapers/obsidian-emerald.png;
+    "Pictures/Wallpapers/Obsidian/obsidian-sakura.png".source = ./wallpapers/obsidian-sakura.png;
+    "${config.programs.firefox.configPath}/default/chrome/desktop-palette.css".source =
+      lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${state}/firefox-palette.css");
+    "${config.programs.firefox.configPath}/default/chrome/wallpaper.png".source =
+      lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${state}/wallpaper");
   };
 
   # Use awww-daemon for smooth animated wallpaper transitions instead of hyprpaper.
@@ -231,6 +237,15 @@ in
     lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${state}/helix.toml");
   xdg.configFile."zed/themes/desktop.json".source =
     lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${state}/zed.json");
+  xdg.configFile."tridactyl/themes/desktop.css".source =
+    lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${state}/tridactyl.css");
+
+  # Frosted-glass Firefox chrome, newtab, and Tridactyl canvas for Obsidian.
+  programs.firefox.profiles.default = {
+    userChrome = lib.mkForce (builtins.readFile ./firefox/userChrome.css);
+    userContent = lib.mkForce (builtins.readFile ./firefox/userContent.css);
+    settings."font.name.monospace.x-western" = lib.mkForce "GeistMono Nerd Font";
+  };
 
   # Clean minimal ASCII-free Fastfetch config for Obsidian.
   xdg.configFile."fastfetch/config.jsonc".source = lib.mkForce (

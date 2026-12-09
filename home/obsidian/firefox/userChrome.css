@@ -1,0 +1,218 @@
+/* Obsidian OLED frosted-glass Firefox chrome (Arc/Zen-inspired restraint). */
+@import url("desktop-palette.css");
+
+:root {
+  --bg: var(--desktop-background, #020204);
+  --surface: var(--desktop-surface, #0a080b);
+  --overlay: var(--desktop-overlay, #1a1217);
+  --muted: var(--desktop-muted, #5c4d55);
+  --subtext: var(--desktop-subtext, #96858d);
+  --text: var(--desktop-text, #dfd8dc);
+  --accent: var(--desktop-accent, #e11d48);
+  --secondary: var(--desktop-secondary, #e87a90);
+  --hairline: color-mix(in srgb, var(--text) 10%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--text) 16%, transparent);
+
+  --toolbar-bgcolor: var(--bg) !important;
+  --toolbar-color: var(--text) !important;
+  --toolbar-field-background-color: var(--surface) !important;
+  --toolbar-field-color: var(--text) !important;
+  --toolbar-field-border-color: var(--hairline) !important;
+  --toolbar-field-focus-background-color: var(--surface) !important;
+  --toolbar-field-focus-color: var(--text) !important;
+  --toolbar-field-focus-border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important;
+  --lwt-accent-color: var(--bg) !important;
+  --lwt-text-color: var(--subtext) !important;
+  --tab-selected-bgcolor: var(--surface) !important;
+  --tab-selected-textcolor: var(--text) !important;
+  --arrowpanel-background: color-mix(in srgb, var(--surface) 96%, black) !important;
+  --arrowpanel-color: var(--text) !important;
+  --arrowpanel-border-color: var(--hairline-strong) !important;
+  --chrome-content-separator-color: var(--hairline) !important;
+
+  --tab-border-radius: 10px !important;
+  --toolbarbutton-border-radius: 9px !important;
+  --urlbar-icon-border-radius: 8px !important;
+  --arrowpanel-border-radius: 14px !important;
+  --tab-min-height: 30px !important;
+  --tab-block-margin: 4px !important;
+}
+
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+menupopup,
+panel,
+findbar {
+  font-family: "Inter", sans-serif !important;
+  font-size: 12.5px !important;
+}
+
+#urlbar,
+.urlbarView {
+  font-family: "GeistMono Nerd Font", "Inter", monospace !important;
+  font-size: 12px !important;
+}
+
+/* Strip window controls & clutter for Hyprland tiling. */
+.titlebar-buttonbox-container,
+.titlebar-spacer[type="pre-tabs"],
+.titlebar-spacer[type="post-tabs"],
+#firefox-view-button,
+#alltabs-button,
+#PersonalToolbar,
+#pageActionButton,
+#star-button-box:not([open]) {
+  display: none !important;
+}
+
+#navigator-toolbox {
+  background-color: var(--bg) !important;
+  border-bottom: 1px solid var(--hairline) !important;
+  padding-inline: 6px !important;
+}
+
+/* Floating pill tabs */
+#TabsToolbar {
+  background-color: var(--bg) !important;
+  padding-top: 4px !important;
+  padding-bottom: 2px !important;
+}
+
+.tabbrowser-tab {
+  padding-inline: 2px !important;
+}
+
+.tab-background {
+  border-radius: 10px !important;
+  margin-block: 2px !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+.tabbrowser-tab:hover .tab-background:not([selected]) {
+  background-color: color-mix(in srgb, var(--surface) 75%, transparent) !important;
+  border-color: var(--hairline) !important;
+}
+
+.tab-background[selected="true"] {
+  background-color: var(--surface) !important;
+  border-color: var(--hairline-strong) !important;
+  box-shadow: inset 0 -2px 0 0 color-mix(in srgb, var(--accent) 75%, transparent) !important;
+}
+
+.tab-label {
+  color: var(--subtext) !important;
+  font-weight: 450 !important;
+}
+
+.tabbrowser-tab[selected="true"] .tab-label {
+  color: var(--text) !important;
+  font-weight: 550 !important;
+}
+
+/* Hide tab close buttons until hovered for ultra-clean tabs */
+.tabbrowser-tab:not(:hover) .tab-close-button {
+  opacity: 0 !important;
+  transition: opacity 120ms ease !important;
+}
+.tabbrowser-tab:hover .tab-close-button {
+  opacity: 0.75 !important;
+}
+
+/* Sleek nav-bar with floating glass pill URL bar */
+#nav-bar {
+  background-color: var(--bg) !important;
+  padding-block: 4px 6px !important;
+  padding-inline: 2px !important;
+  box-shadow: none !important;
+}
+
+#urlbar-container {
+  --urlbar-container-height: 34px !important;
+}
+
+#urlbar-background {
+  border-radius: 11px !important;
+  background-color: var(--surface) !important;
+  border: 1px solid var(--hairline) !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease !important;
+}
+
+#urlbar:hover > #urlbar-background {
+  border-color: var(--hairline-strong) !important;
+}
+
+#urlbar[focused="true"] > #urlbar-background,
+#urlbar[open="true"] > #urlbar-background {
+  background-color: color-mix(in srgb, var(--surface) 96%, var(--bg)) !important;
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+  outline: none !important;
+}
+
+/* Center URL text when idle for calm minimal aesthetic, left-align when typing */
+#urlbar:not([focused="true"]) #urlbar-input {
+  text-align: center !important;
+  color: var(--subtext) !important;
+}
+
+#urlbar[focused="true"] #urlbar-input {
+  text-align: start !important;
+  color: var(--text) !important;
+}
+
+.urlbarView {
+  margin-top: 4px !important;
+}
+
+.urlbarView-row {
+  border-radius: 9px !important;
+  padding-block: 3px !important;
+}
+
+.urlbarView-row[selected] {
+  background-color: var(--overlay) !important;
+  color: var(--text) !important;
+}
+
+.urlbarView-url {
+  color: var(--secondary) !important;
+}
+
+/* Rounded buttons, menus, and findbar */
+toolbarbutton,
+.toolbarbutton-icon {
+  border-radius: 9px !important;
+}
+
+toolbarbutton:hover > .toolbarbutton-icon {
+  background-color: var(--surface) !important;
+}
+
+menupopup,
+panel {
+  border-radius: 14px !important;
+}
+
+menuitem,
+menu {
+  border-radius: 8px !important;
+  margin-inline: 4px !important;
+}
+
+findbar {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+  border-top: 1px solid var(--hairline) !important;
+  padding: 4px 8px !important;
+}
+
+.findbar-textbox {
+  border-radius: 9px !important;
+  background-color: var(--surface) !important;
+  border: 1px solid var(--hairline) !important;
+}

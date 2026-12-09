@@ -1,6 +1,6 @@
-@define-color window_bg_color rgba(2, 2, 4, 0.82);
-@define-color surface_bg_color alpha({{colors.surface_container_high.default.hex}}, 0.78);
-@define-color overlay_bg_color alpha({{colors.surface_container_highest.default.hex}}, 0.84);
+@define-color window_bg_color alpha({{colors.surface_container_high.default.hex}}, 0.76);
+@define-color surface_bg_color alpha({{colors.surface_container_highest.default.hex}}, 0.56);
+@define-color overlay_bg_color alpha({{colors.surface_container_highest.default.hex}}, 0.78);
 @define-color accent_bg_color {{colors.primary.default.hex}};
 @define-color theme_fg_color {{colors.on_surface.default.hex}};
 @define-color error_bg_color {{colors.error.default.hex}};

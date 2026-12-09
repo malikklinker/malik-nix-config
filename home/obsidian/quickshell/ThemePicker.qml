@@ -16,11 +16,12 @@ Rectangle {
   property bool hasError: false
 
   readonly property var accents: [
-    { name: "crimson", hex: "#f43f5e" },
+    { name: "crimson", hex: "#ff2e63" },
     { name: "glacier", hex: "#38bdf8" },
     { name: "violet",  hex: "#a855f7" },
-    { name: "emerald", hex: "#10b981" },
-    { name: "mono",    hex: "#e4e4e7" }
+    { name: "emerald", hex: "#22c55e" },
+    { name: "sakura",  hex: "#f472b6" },
+    { name: "mono",    hex: "#f4f4f5" }
   ]
 
   function refreshWallpapers() {
@@ -38,7 +39,7 @@ Rectangle {
     if (applyProc.running) return
     hasError = false
     statusMessage = `Applying ${name}…`
-    applyProc.command = ["obsidian-theme", "color", name]
+    applyProc.command = ["obsidian-theme", name]
     applyProc.running = true
   }
 
@@ -108,7 +109,7 @@ Rectangle {
     anchor.item: root
     anchor.edges: Edges.Bottom | Edges.Left
     anchor.gravity: Edges.Bottom | Edges.Right
-    implicitWidth: 392
+    implicitWidth: 420
     implicitHeight: 452
     color: "transparent"
     grabFocus: true
@@ -142,19 +143,19 @@ Rectangle {
         font.family: Theme.monoFont
       }
 
-      // 5 instant OLED accent pills
+      // Instant frosted-glass accent pills
       Row {
         id: accentRow
         x: 18
         y: 46
         width: parent.width - 36
-        spacing: 8
+        spacing: 6
         Repeater {
           model: root.accents
           delegate: Rectangle {
             id: pill
             required property var modelData
-            width: (accentRow.width - accentRow.spacing * 4) / 5
+            width: (accentRow.width - accentRow.spacing * (root.accents.length - 1)) / root.accents.length
             height: 44
             radius: 10
             color: pillMouse.containsMouse ? Theme.alpha(Theme.text, 0.10) : Theme.surfaceGlass
