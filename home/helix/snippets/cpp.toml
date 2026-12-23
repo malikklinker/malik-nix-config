@@ -1,0 +1,208 @@
+[[snippets]]
+prefix = "main"
+body = '''
+#include <print>
+
+int main() {
+    $0
+    return 0;
+}'''
+description = "C++23 main using <print>"
+
+[[snippets]]
+prefix = "mainio"
+body = '''
+#include <iostream>
+
+int main() {
+    $0
+    return 0;
+}'''
+description = "Minimal C++ main using <iostream>"
+
+[[snippets]]
+prefix = "maina"
+body = '''
+#include <cstddef>
+#include <print>
+#include <span>
+
+int main(int argc, char* argv[]) {
+    const std::span<char*> args(argv, static_cast<std::size_t>(argc));
+    $0
+    return 0;
+}'''
+description = "C++23 main wrapping argc/argv in std::span"
+
+[[snippets]]
+prefix = "pragma"
+body = '''
+#pragma once
+
+$0'''
+description = "Header pragma once"
+
+[[snippets]]
+prefix = "guard"
+body = '''
+#ifndef ${1:HEADER_HPP}
+#define ${1:HEADER_HPP}
+
+$0
+
+#endif // ${1:HEADER_HPP}'''
+description = "Traditional C++ include guard"
+
+[[snippets]]
+prefix = "struct"
+body = '''
+struct ${1:Name} {
+    $0
+};'''
+description = "Plain aggregate struct"
+
+[[snippets]]
+prefix = "class"
+body = '''
+class ${1:Name} {
+public:
+    ${1:Name}() = default;
+    $0
+
+private:
+};'''
+description = "C++ class skeleton"
+
+[[snippets]]
+prefix = "enumc"
+body = '''
+enum class ${1:Name} : ${2:std::uint8_t} {
+    $0
+};'''
+description = "Typed scoped enum class"
+
+[[snippets]]
+prefix = "ns"
+body = '''
+namespace ${1:name} {
+
+$0
+
+} // namespace ${1:name}'''
+description = "Named namespace"
+
+[[snippets]]
+prefix = "forr"
+body = '''
+for (const auto& ${1:item} : ${2:container}) {
+    $0
+}'''
+description = "const auto& range-based for loop"
+
+[[snippets]]
+prefix = "form"
+body = '''
+for (auto& ${1:item} : ${2:container}) {
+    $0
+}'''
+description = "Mutable range-based for loop"
+
+[[snippets]]
+prefix = "fori"
+body = '''
+for (std::size_t ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {
+    $0
+}'''
+description = "std::size_t index loop"
+
+[[snippets]]
+prefix = "fore"
+body = '''
+for (const auto& [${1:i}, ${2:item}] : std::views::enumerate(${3:container})) {
+    $0
+}'''
+description = "C++23 enumerated range-for loop"
+
+[[snippets]]
+prefix = "println"
+body = 'std::println("$1"$0);'
+description = "C++23 std::println"
+
+[[snippets]]
+prefix = "eprintln"
+body = 'std::println(stderr, "$1"$0);'
+description = "C++23 formatted print to stderr"
+
+[[snippets]]
+prefix = "exp"
+body = '''
+std::expected<${1:int}, ${2:std::string}> ${3:func}($4) {
+    $0
+}'''
+description = "C++23 function returning std::expected"
+
+[[snippets]]
+prefix = "raii"
+body = '''
+class ${1:Handle} {
+public:
+    explicit ${1:Handle}(${2:int} raw) noexcept : raw_(raw) {}
+    ~${1:Handle}() {
+        $0
+    }
+
+    ${1:Handle}(const ${1:Handle}&) = delete;
+    ${1:Handle}& operator=(const ${1:Handle}&) = delete;
+
+    ${1:Handle}(${1:Handle}&& other) noexcept
+        : raw_(std::exchange(other.raw_, ${3:-1})) {}
+    ${1:Handle}& operator=(${1:Handle}&& other) noexcept {
+        if (this != &other) {
+            raw_ = std::exchange(other.raw_, ${3:-1});
+        }
+        return *this;
+    }
+
+    [[nodiscard]] ${2:int} get() const noexcept { return raw_; }
+
+private:
+    ${2:int} raw_;
+};'''
+description = "Move-only RAII wrapper for C handles"
+
+[[snippets]]
+prefix = "externc"
+body = '''
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+$0
+
+#ifdef __cplusplus
+}
+#endif'''
+description = "C/C++ header interop guard"
+
+[[snippets]]
+prefix = "tpl"
+body = '''
+template <typename ${1:T}>
+$0'''
+description = "Single-parameter template header"
+
+[[snippets]]
+prefix = "sassert"
+body = 'static_assert($1, "$2");'
+description = "Compile-time static_assert"
+
+[[snippets]]
+prefix = "bench"
+body = '''
+const auto ${1:t0} = std::chrono::steady_clock::now();
+$0
+const auto ${1:t0}_end = std::chrono::steady_clock::now();
+const auto ${1:t0}_ms =
+    std::chrono::duration<double, std::milli>(${1:t0}_end - ${1:t0});
+std::println("${2:elapsed}: {:.3f} ms", ${1:t0}_ms.count());'''
+description = "Quick steady_clock elapsed-time block"

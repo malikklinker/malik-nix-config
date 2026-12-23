@@ -1,0 +1,90 @@
+[[snippets]]
+prefix = "main"
+body = '''
+#include <stdio.h>
+
+int main(void) {
+    $0
+    return 0;
+}'''
+description = "Minimal C main function"
+
+[[snippets]]
+prefix = "maina"
+body = '''
+#include <stdio.h>
+
+int main(int argc, char* argv[]) {
+    (void)argc;
+    (void)argv;
+    $0
+    return 0;
+}'''
+description = "C main function with argc/argv"
+
+[[snippets]]
+prefix = "pragma"
+body = '''
+#pragma once
+
+$0'''
+description = "Header pragma once"
+
+[[snippets]]
+prefix = "guard"
+body = '''
+#ifndef ${1:HEADER_H}
+#define ${1:HEADER_H}
+
+$0
+
+#endif /* ${1:HEADER_H} */'''
+description = "Traditional C include guard"
+
+[[snippets]]
+prefix = "struct"
+body = '''
+typedef struct ${1:Name} {
+    $0
+} ${1:Name};'''
+description = "Typedef struct declaration"
+
+[[snippets]]
+prefix = "enum"
+body = '''
+typedef enum ${1:Name} {
+    $0
+} ${1:Name};'''
+description = "Typedef enum declaration"
+
+[[snippets]]
+prefix = "fori"
+body = '''
+for (size_t ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {
+    $0
+}'''
+description = "size_t index loop"
+
+[[snippets]]
+prefix = "eprintf"
+body = 'fprintf(stderr, "$1\n"$0);'
+description = "Formatted print to stderr"
+
+[[snippets]]
+prefix = "externc"
+body = '''
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+$0
+
+#ifdef __cplusplus
+}
+#endif'''
+description = "C/C++ header interop guard"
+
+[[snippets]]
+prefix = "sassert"
+body = '_Static_assert($1, "$2");'
+description = "C11 static assertion"

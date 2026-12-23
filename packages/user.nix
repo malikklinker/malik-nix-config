@@ -81,6 +81,7 @@ let
     "tree-sitter"
     "neocmakelsp"
     "cmake-format"
+    "simple-completion-language-server"
     "vscode-langservers-extracted"
     "yaml-language-server"
     "bash-language-server"

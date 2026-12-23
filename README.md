@@ -354,12 +354,27 @@ status line with mode colors, relative line numbers, soft wrapping, and subtle
 indent guides. Warnings and errors appear beneath the cursor's line;
 buffer tabs and inlay hints are disabled.
 
-Nix, Python (ty + Ruff), Fortran, C/C++, Rust, Lua, LaTeX, Markdown,
-and TOML use the Nix-managed language tools. Format on save is disabled;
-use `:format` when wanted. Space f opens files, Space b switches buffers,
-Space / searches the project, Space k shows hover documentation, Space a
-opens code actions, Space w saves, and Space q quits. Helix selects text before
-acting on it; use `hx --tutor` to learn its editing model.
+Nix, Python (ty + Ruff), Fortran, C/C++, CMake, Rust, Zig, Lua, LaTeX, Typst, Markdown,
+and TOML use the Nix-managed language tools. Global format on save is disabled
+(`:format` or `Space =` formats manually), while C, C++, and CMake enable
+per-language `auto-format` with 4-space indentation, 80-column rulers, and
+`clang-format` / `cmake-format` (matching Zed's `~/.clang-format`).
+`.h` files default to C and `.hpp` to C++ (matching `~/.config/clangd/config.yaml`),
+with `clangd` configured identically to Zed (`--background-index`, `--clang-tidy`,
+`--completion-style=detailed`, `--header-insertion=iwyu`,
+`--function-arg-placeholders=0`, `--pch-storage=memory`,
+`--fallback-style=WebKit`, `--query-driver=**`). C and C++23 snippets live in
+`home/helix/snippets/c.toml` and `home/helix/snippets/cpp.toml`, served by
+`simple-completion-language-server` (`scls`).
+Space f opens files, Space b switches buffers, Space / searches the project,
+Space k shows hover documentation, Space a opens code actions, Space i toggles
+inlay hints, Space = formats, `g o` switches between matching header and source
+files (`hx-switch-header-source`), Space w saves, and Space q quits.
+Under `Space t`, `r` / `R` / `v` compile and run the current C17 or C++23 file
+via `cc-run` (Debug + ASan/UBSan, Release `-O2`, or Valgrind; `cc-run` is also
+on `PATH` for interactive terminal runs), `c` configures CMake (Ninja +
+`compile_commands.json`), `b` builds, `t` runs `ctest`, and `k` runs `cppcheck`.
+Helix selects text before acting on it; use `hx --tutor` to learn its editing model.
 Settings live in `home/helix.nix`; palette generation lives in
 `home/theme/theme_set.py`.
 
