@@ -1,0 +1,63 @@
+{
+  "Main function": {
+    "prefix": "main",
+    "body": [
+      "fn main() {",
+      "    $0",
+      "}"
+    ],
+    "description": "Minimal Rust main function"
+  },
+  "Main returning Result": {
+    "prefix": "mainr",
+    "body": [
+      "fn main() -> Result<(), Box<dyn std::error::Error>> {",
+      "    $0",
+      "    Ok(())",
+      "}"
+    ],
+    "description": "Rust main returning Result"
+  },
+  "Unit test": {
+    "prefix": "test",
+    "body": [
+      "#[test]",
+      "fn ${1:it_works}() {",
+      "    $0",
+      "}"
+    ],
+    "description": "Rust unit test function"
+  },
+  "Test module": {
+    "prefix": "tmod",
+    "body": [
+      "#[cfg(test)]",
+      "mod tests {",
+      "    use super::*;",
+      "",
+      "    #[test]",
+      "    fn ${1:it_works}() {",
+      "        $0",
+      "    }",
+      "}"
+    ],
+    "description": "Rust #[cfg(test)] module"
+  },
+  "Derive attribute": {
+    "prefix": "derive",
+    "body": [
+      "#[derive(${1:Debug, Clone, PartialEq, Eq})]",
+      "$0"
+    ],
+    "description": "Derive common traits"
+  },
+  "Impl block": {
+    "prefix": "impl",
+    "body": [
+      "impl ${1:Type} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Rust impl block"
+  }
+}

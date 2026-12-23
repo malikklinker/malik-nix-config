@@ -48,9 +48,7 @@ let
 in
 {
   programs.zed-editor = {
-    extensions = [ "material-icon-theme" ];
     userSettings = {
-      icon_theme = "Material Icon Theme";
       # The local, pinned fork is registered as a development extension.
       auto_update_extensions.fortran = false;
       lsp.fortls.binary = {

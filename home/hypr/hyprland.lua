@@ -83,3 +83,9 @@ for workspace = 1, 5 do
 end
 
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
+
+hl.window_rule({
+    name = "vlc-media",
+    match = { class = "^vlc$" },
+    idle_inhibit = "fullscreen",
+})

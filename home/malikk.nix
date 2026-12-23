@@ -53,14 +53,18 @@ in
 {
   imports = [
     ./theme.nix
+    ./dircolors.nix
     ./music.nix
+    ./vlc.nix
     ./vivaldi.nix
     ./firefox.nix
     ./audio.nix
     ./hardware.nix
     ./updates.nix
+    ./dev.nix
     ./neovim.nix
     ./helix.nix
+    ./yazi.nix
     ./zed.nix
   ];
 
@@ -181,7 +185,7 @@ in
     enable = true;
     package = userPkgs.kitty;
     font = {
-      name = "JetBrainsMono Nerd Font";
+      name = "CommitMono Nerd Font";
       size = 12;
     };
     settings = {
@@ -382,6 +386,7 @@ in
     sessionApp
     wallpaperApp
     codex
+    t3code
     unzip
     file-roller
 
@@ -399,22 +404,12 @@ in
     ruff
     uv
     texlab
-    # Prefer GCC for shared commands such as cc and c++.
-    (lib.hiPrio gcc)
-    gnumake
     lazygit
     lua-language-server
     nixfmt
     stylua
     tree-sitter
     nodejs
-    openblas
-    openblas.dev
-    clang
-    rustc
-    cargo
-    zig
-    zls
     typescript-language-server
 
     # Math coursework, LaTeX, and Typst

@@ -1,0 +1,90 @@
+{
+  "Main function": {
+    "prefix": "main",
+    "body": [
+      "#include <iostream>",
+      "",
+      "int main() {",
+      "    $0",
+      "    return 0;",
+      "}"
+    ],
+    "description": "Minimal C++ main function"
+  },
+  "Main function with args": {
+    "prefix": "maina",
+    "body": [
+      "#include <iostream>",
+      "",
+      "int main(int argc, char* argv[]) {",
+      "    $0",
+      "    return 0;",
+      "}"
+    ],
+    "description": "C++ main function with argc/argv"
+  },
+  "Pragma once": {
+    "prefix": "pragma",
+    "body": ["#pragma once", "", "$0"],
+    "description": "Header pragma once"
+  },
+  "Include guard": {
+    "prefix": "guard",
+    "body": [
+      "#ifndef ${1:HEADER_HPP}",
+      "#define ${1:HEADER_HPP}",
+      "",
+      "$0",
+      "",
+      "#endif // ${1:HEADER_HPP}"
+    ],
+    "description": "Traditional C++ include guard"
+  },
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name} {",
+      "public:",
+      "    ${1:Name}() = default;",
+      "    $0",
+      "",
+      "private:",
+      "};"
+    ],
+    "description": "C++ class skeleton"
+  },
+  "Namespace": {
+    "prefix": "ns",
+    "body": [
+      "namespace ${1:name} {",
+      "",
+      "$0",
+      "",
+      "} // namespace ${1:name}"
+    ],
+    "description": "Named namespace"
+  },
+  "Range-based for loop": {
+    "prefix": "forr",
+    "body": [
+      "for (const auto& ${1:item} : ${2:container}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "const auto& range-based for loop"
+  },
+  "For index loop": {
+    "prefix": "fori",
+    "body": [
+      "for (std::size_t ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "std::size_t index loop"
+  },
+  "std::println": {
+    "prefix": "println",
+    "body": ["std::println(\"$1\"$0);"],
+    "description": "C++23 std::println"
+  }
+}

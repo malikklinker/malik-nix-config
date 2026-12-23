@@ -27,7 +27,10 @@ let
     "zathura"
     "prismlauncher"
     "codex"
+    "t3code"
     "fastfetch"
+    "yazi"
+    "yaziPlugins"
     # Fish stays stable: the release NixOS/HM modules use its Python completion
     # generator, which unstable Fish removed. Keep vendor/man-page completions.
     "git"

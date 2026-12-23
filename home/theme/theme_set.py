@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -57,6 +58,8 @@ def reload_apps(theme, assets):
                     os.kill(int(pid), sig)
                 except ProcessLookupError:
                     pass
+    if shutil.which("t3"):
+        run(["t3", "theme", "set", "desktop"])
 
 
 def blend_hex(base, tint, alpha):
@@ -185,6 +188,24 @@ def zed_theme(theme):
             "link_text.hover": c["accent"],
             "terminal.bright_foreground": p["base07"],
             "terminal.dim_foreground": c["muted"],
+            "vim.normal.background": c["accent"] + "28",
+            "vim.normal.foreground": c["accent"],
+            "vim.helix_normal.background": c["accent"] + "28",
+            "vim.helix_normal.foreground": c["accent"],
+            "vim.insert.background": c["green"] + "28",
+            "vim.insert.foreground": c["green"],
+            "vim.visual.background": c["secondary"] + "28",
+            "vim.visual.foreground": c["secondary"],
+            "vim.visual_line.background": c["secondary"] + "28",
+            "vim.visual_line.foreground": c["secondary"],
+            "vim.visual_block.background": c["secondary"] + "28",
+            "vim.visual_block.foreground": c["secondary"],
+            "vim.helix_select.background": c["secondary"] + "28",
+            "vim.helix_select.foreground": c["secondary"],
+            "vim.replace.background": c["red"] + "28",
+            "vim.replace.foreground": c["red"],
+            "vim.yank.background": c["accent"] + "40",
+            "vim.helix_jump_label.foreground": c["accent"],
             "accents": [
                 c[key]
                 for key in ["accent", "secondary", "cyan", "green", "yellow", "red"]
@@ -350,11 +371,13 @@ def helix_theme(theme):
         "ui.linenr": {"fg": c["muted"]},
         "ui.linenr.selected": {"fg": c["accent"]},
         "ui.gutter": {"bg": c["background"]},
-        "ui.selection": {"bg": c["overlay"]},
+        "ui.selection": {"bg": blend_hex(c["overlay"], c["accent"], 0.14)},
+        "ui.selection.primary": {"bg": blend_hex(c["overlay"], c["accent"], 0.28)},
+        "ui.highlight": {"bg": c["overlay"]},
         "ui.cursor": {"fg": c["background"], "bg": c["accent"]},
         "ui.cursor.select": {"fg": c["background"], "bg": c["secondary"]},
         "ui.cursor.insert": {"fg": c["background"], "bg": c["green"]},
-        "ui.cursor.match": {"fg": c["secondary"], "modifiers": ["bold"]},
+        "ui.cursor.match": {"fg": c["background"], "bg": c["secondary"], "modifiers": ["bold"]},
         "ui.statusline": {"fg": c["text"], "bg": c["surface"]},
         "ui.statusline.inactive": {"fg": c["muted"], "bg": c["background"]},
         "ui.statusline.normal": {"fg": c["background"], "bg": c["accent"], "modifiers": ["bold"]},
@@ -387,6 +410,209 @@ def helix_theme(theme):
             return "{ " + ", ".join(f"{key} = {value(val)}" for key, val in item.items()) + " }"
         return json.dumps(item)
     return "\n".join(f'{json.dumps(key)} = {value(style)}' for key, style in styles.items()) + "\n"
+
+
+def yazi_theme(theme, style="default"):
+    """Transparent Yazi theme matching the shared desktop palette."""
+    c = theme["colors"]
+    bg, surf, over = c["background"], c["surface"], c["overlay"]
+    muted, sub, text = c["muted"], c["subtext"], c["text"]
+    accent, sec = c["accent"], c["secondary"]
+    red, yellow, green, blue, cyan = c["red"], c["yellow"], c["green"], c["blue"], c["cyan"]
+    sep = '{ open = "", close = "" }' if style == "obsidian" else '{ open = "", close = "" }'
+    return f"""[mgr]
+cwd = {{ fg = "{accent}", bold = true }}
+find_keyword = {{ fg = "{bg}", bg = "{accent}", bold = true }}
+find_position = {{ fg = "{sec}", italic = true }}
+symlink_target = {{ fg = "{muted}", italic = true }}
+border_symbol = "│"
+border_style = {{ fg = "{over}" }}
+marker_copied = {{ fg = "{green}", bg = "{green}" }}
+marker_cut = {{ fg = "{red}", bg = "{red}" }}
+marker_marked = {{ fg = "{sec}", bg = "{sec}" }}
+marker_selected = {{ fg = "{accent}", bg = "{accent}" }}
+count_copied = {{ fg = "{bg}", bg = "{green}", bold = true }}
+count_cut = {{ fg = "{bg}", bg = "{red}", bold = true }}
+count_selected = {{ fg = "{bg}", bg = "{accent}", bold = true }}
+
+[indicator]
+parent = {{ fg = "{sub}", bg = "{surf}" }}
+current = {{ fg = "{text}", bg = "{over}", bold = true }}
+preview = {{ fg = "{text}", bg = "{over}" }}
+padding = {{ open = " ", close = " " }}
+
+[tabs]
+active = {{ fg = "{bg}", bg = "{accent}", bold = true }}
+inactive = {{ fg = "{sub}", bg = "{over}" }}
+sep_inner = {{ open = "", close = "" }}
+sep_outer = {sep}
+
+[mode]
+normal_main = {{ fg = "{bg}", bg = "{accent}", bold = true }}
+normal_alt = {{ fg = "{text}", bg = "{over}" }}
+select_main = {{ fg = "{bg}", bg = "{sec}", bold = true }}
+select_alt = {{ fg = "{text}", bg = "{over}" }}
+unset_main = {{ fg = "{bg}", bg = "{red}", bold = true }}
+unset_alt = {{ fg = "{text}", bg = "{over}" }}
+
+[status]
+overall = {{ fg = "{sub}" }}
+sep_left = {sep}
+sep_right = {sep}
+perm_sep = {{ fg = "{muted}" }}
+perm_type = {{ fg = "{accent}" }}
+perm_read = {{ fg = "{yellow}" }}
+perm_write = {{ fg = "{red}" }}
+perm_exec = {{ fg = "{green}" }}
+progress_label = {{ fg = "{text}", bold = true }}
+progress_normal = {{ fg = "{accent}", bg = "{over}" }}
+progress_error = {{ fg = "{red}", bg = "{over}" }}
+
+[spot]
+border = {{ fg = "{over}" }}
+title = {{ fg = "{accent}", bold = true }}
+tbl_col = {{ fg = "{blue}" }}
+tbl_cell = {{ fg = "{text}", bg = "{over}", bold = true }}
+
+[input]
+border = {{ fg = "{accent}" }}
+title = {{ fg = "{accent}", bold = true }}
+value = {{ fg = "{text}" }}
+selected = {{ bg = "{over}" }}
+
+[pick]
+border = {{ fg = "{accent}" }}
+active = {{ fg = "{accent}", bold = true }}
+inactive = {{ fg = "{sub}" }}
+
+[cmp]
+border = {{ fg = "{over}" }}
+active = {{ fg = "{text}", bg = "{over}", bold = true }}
+inactive = {{ fg = "{sub}" }}
+
+[tasks]
+border = {{ fg = "{over}" }}
+title = {{ fg = "{accent}", bold = true }}
+hovered = {{ fg = "{text}", bg = "{over}", bold = true }}
+
+[confirm]
+border = {{ fg = "{accent}" }}
+title = {{ fg = "{accent}", bold = true }}
+body = {{ fg = "{text}" }}
+list = {{ fg = "{sub}" }}
+btn_yes = {{ fg = "{bg}", bg = "{accent}", bold = true }}
+btn_no = {{ fg = "{text}", bg = "{over}" }}
+
+[which]
+cols = 3
+separator = " 󰁔 "
+separator_style = {{ fg = "{muted}" }}
+cand = {{ fg = "{accent}", bold = true }}
+rest = {{ fg = "{muted}" }}
+desc = {{ fg = "{text}" }}
+
+[notify]
+title_info = {{ fg = "{accent}", bold = true }}
+title_warn = {{ fg = "{yellow}", bold = true }}
+title_error = {{ fg = "{red}", bold = true }}
+
+[help]
+on = {{ fg = "{accent}", bold = true }}
+run = {{ fg = "{sec}" }}
+desc = {{ fg = "{text}" }}
+hovered = {{ fg = "{text}", bg = "{over}", bold = true }}
+footer = {{ fg = "{sub}", bg = "{surf}" }}
+
+[filetype]
+rules = [
+  {{ mime = "image/*", fg = "{accent}" }},
+  {{ mime = "{{audio,video}}/*", fg = "{sec}" }},
+  {{ mime = "application/{{zip,rar,7z*,tar,gzip,xz,zstd,bzip*}}", fg = "{yellow}" }},
+  {{ mime = "application/{{pdf,doc,rtf}}", fg = "{cyan}" }},
+  {{ url = "*", is = "orphan", fg = "{red}" }},
+  {{ url = "*", is = "exec", fg = "{green}" }},
+  {{ url = "*/", fg = "{blue}", bold = true }},
+  {{ url = "*", fg = "{text}" }},
+]
+"""
+
+
+def t3code_theme(theme):
+    """T3 Code environment theme matching the shared desktop palette."""
+    c = theme["colors"]
+    bg, surf, over = c["background"], c["surface"], c["overlay"]
+    text, sub, muted = c["text"], c["subtext"], c["muted"]
+    accent, sec = c["accent"], c["secondary"]
+    red, yellow = c["red"], c["yellow"]
+    return {
+        "name": f"Desktop ({theme['name']})",
+        "appearance": theme["variant"],
+        "canvas": bg,
+        "accent": accent,
+        "colors": {
+            "canvas": bg,
+            "chrome": bg,
+            "toolbar": bg,
+            "toolbarForeground": text,
+            "toolbarBorder": blend_hex(bg, over, 0.7),
+            "toolbarControl": surf,
+            "toolbarControlForeground": text,
+            "toolbarControlHover": over,
+            "surface": surf,
+            "surfaceRaised": blend_hex(surf, over, 0.55),
+            "surfaceOverlay": over,
+            "text": text,
+            "textMuted": sub,
+            "border": over,
+            "input": blend_hex(surf, over, 0.5),
+            "focus": accent,
+            "accent": accent,
+            "accentForeground": bg,
+            "secondary": over,
+            "secondaryForeground": text,
+            "muted": surf,
+            "mutedForeground": sub,
+            "placeholder": muted,
+            "secondaryLabel": muted,
+            "iconMuted": muted,
+            "error": red,
+            "errorForeground": red,
+            "errorSurface": blend_hex(surf, red, 0.16),
+            "warning": yellow,
+            "warningForeground": yellow,
+            "warningSurface": blend_hex(surf, yellow, 0.16),
+            "update": accent,
+            "updateForeground": sec,
+            "updateSurface": blend_hex(surf, accent, 0.16),
+            "accentSurface": blend_hex(surf, accent, 0.14),
+            "accentSurfaceForeground": text,
+            "messageSurface": blend_hex(bg, surf, 0.8),
+            "messageForeground": text,
+            "messageAction": accent,
+            "messageActionForeground": bg,
+            "messageActionHover": sec,
+            "codeBackground": surf,
+            "codeForeground": text,
+            "searchMatchBackground": blend_hex(surf, accent, 0.32),
+            "searchMatchForeground": text,
+            "searchMatchActiveBackground": accent,
+            "searchMatchActiveForeground": bg,
+            "sidebar": bg,
+            "sidebarForeground": text,
+            "sidebarMutedForeground": sub,
+            "sidebarControlSurface": surf,
+            "sidebarRowHover": blend_hex(bg, surf, 0.85),
+            "sidebarRowActive": over,
+            "sidebarRowSelected": blend_hex(surf, accent, 0.18),
+            "sidebarBorder": blend_hex(bg, over, 0.7),
+            "terminalBackground": bg,
+            "terminalForeground": text,
+            "terminalCursor": accent,
+            "terminalSelection": over,
+            "terminalScrollbar": over,
+            "terminalScrollbarHover": muted,
+        },
+    }
 
 
 def fastfetch_config(theme, assets, style="default"):
@@ -458,6 +684,54 @@ def fastfetch_config(theme, assets, style="default"):
             "colors",
         ],
     }
+
+
+def qt5ct_palette(theme):
+    """Build a 21-role QPalette [ColorScheme] for qt5ct."""
+    c, p = theme["colors"], theme["palette"]
+
+    def argb(hex_color, alpha="ff"):
+        return f"#{alpha}{hex_color[1:]}"
+
+    base = [
+        argb(c["text"]),                                    # 0 WindowText
+        argb(c["surface"]),                                 # 1 Button
+        argb(c["overlay"]),                                 # 2 Light
+        argb(blend_hex(c["surface"], c["overlay"], 0.5)),   # 3 Midlight
+        argb(c["background"]),                              # 4 Dark
+        argb(c["overlay"]),                                 # 5 Mid
+        argb(c["text"]),                                    # 6 Text
+        argb(p["base07"]),                                  # 7 BrightText
+        argb(c["text"]),                                    # 8 ButtonText
+        argb(c["background"]),                              # 9 Base
+        argb(c["background"]),                              # 10 Window
+        argb(c["background"]),                              # 11 Shadow
+        argb(c["accent"]),                                  # 12 Highlight
+        argb(c["background"]),                              # 13 HighlightedText
+        argb(c["accent"]),                                  # 14 Link
+        argb(c["secondary"]),                               # 15 LinkVisited
+        argb(c["surface"]),                                 # 16 AlternateBase
+        argb(c["background"]),                              # 17 NoRole
+        argb(c["surface"]),                                 # 18 ToolTipBase
+        argb(c["text"]),                                    # 19 ToolTipText
+        argb(c["muted"], "99"),                             # 20 PlaceholderText
+    ]
+    inactive = list(base)
+    inactive[12] = argb(blend_hex(c["overlay"], c["accent"], 0.35))
+    inactive[13] = argb(c["text"])
+    disabled = list(base)
+    muted_argb = argb(c["muted"])
+    disabled[0] = muted_argb
+    disabled[6] = muted_argb
+    disabled[8] = muted_argb
+    disabled[12] = argb(c["surface"])
+    disabled[13] = muted_argb
+    return (
+        "[ColorScheme]\n"
+        f"active_colors={', '.join(base)}\n"
+        f"disabled_colors={', '.join(disabled)}\n"
+        f"inactive_colors={', '.join(inactive)}\n"
+    )
 
 
 def apply_theme(theme, state, assets, style="default"):
@@ -640,10 +914,31 @@ def apply_theme(theme, state, assets, style="default"):
     atomic_write(state / "gtk4.css", gtk_css + ":root {\n" + variables + "\n}\n")
     atomic_write(state / "zed.json", json.dumps(zed_theme(theme), indent=2) + "\n")
     atomic_write(state / "helix.toml", helix_theme(theme))
+    atomic_write(state / "yazi.toml", yazi_theme(theme, style=style))
+    atomic_write(
+        Path.home() / ".t3/userdata/themes/desktop.json",
+        json.dumps(t3code_theme(theme), indent=2) + "\n",
+    )
     atomic_write(
         state / "fastfetch.jsonc",
         json.dumps(fastfetch_config(theme, assets, style=style), indent=2) + "\n",
     )
+    atomic_write(state / "qt5ct-colors.conf", qt5ct_palette(theme))
+    vlc_qss = (assets / "vlc.qss.in").read_text()
+    vlc_tokens = {
+        **{role.upper(): value for role, value in colors.items()},
+        "BORDER": colors["overlay"],
+        "RADIUS": "8px" if style == "obsidian" else "0px",
+        "RADIUS_SM": "6px" if style == "obsidian" else "0px",
+        "RADIUS_PILL": "3px" if style == "obsidian" else "0px",
+        "FONT_UI": "Inter" if style == "obsidian" else "JetBrainsMono Nerd Font",
+        "FONT_MONO": "GeistMono Nerd Font"
+        if style == "obsidian"
+        else "JetBrainsMono Nerd Font",
+    }
+    for key, value in vlc_tokens.items():
+        vlc_qss = vlc_qss.replace(f"@{key}@", value)
+    atomic_write(state / "vlc.qss", vlc_qss)
     wallpaper = assets / "wallpapers" / f"{theme['slug']}.png"
     link = state / "wallpaper.png"
     if wallpaper.exists():

@@ -29,14 +29,14 @@
     let
       mkHost =
         {
-          extraSystemModules ? [ ],
-          extraHomeModules ? [ ],
+          systemModule,
+          homeModule,
         }:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };
           modules = [
-            ./hosts/zephyrus
+            systemModule
             home-manager.nixosModules.home-manager
             (
               { pkgs, ... }:
@@ -51,20 +51,22 @@
                 home-manager.extraSpecialArgs = { inherit inputs; };
                 home-manager.sharedModules = [ codex-desktop-linux.homeManagerModules.default ];
                 home-manager.users.malikk = {
-                  imports = [ ./home/malikk.nix ] ++ extraHomeModules;
+                  imports = [ homeModule ];
                 };
               }
             )
-          ]
-          ++ extraSystemModules;
+          ];
         };
     in
     {
-      nixosConfigurations.zephyrus = mkHost { };
+      nixosConfigurations.zephyrus = mkHost {
+        systemModule = ./hosts/zephyrus;
+        homeModule = ./home/malikk.nix;
+      };
 
       nixosConfigurations.obsidian = mkHost {
-        extraSystemModules = [ ./hosts/obsidian.nix ];
-        extraHomeModules = [ ./home/obsidian ];
+        systemModule = ./hosts/obsidian;
+        homeModule = ./home/obsidian;
       };
 
       # Compatibility alias for the former SDDM trial configuration.

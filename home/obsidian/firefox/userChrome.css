@@ -1,69 +1,112 @@
-/* Obsidian Zen/Arc-inspired OLED Firefox rice (vertical tabs + framed viewport). */
+/* Obsidian Frosted-Glass OLED Firefox Chrome (Compact Normal Horizontal Tabs)
+ * Coherent with Ghostty (0.68 frosted surface) and Zed (blurred #...ad surface,
+ * layered translucent pills, subtle text hairlines, and luminous accent focus).
+ */
 @import url("desktop-palette.css");
 
 :root {
-  --bg: var(--desktop-background, #020204);
-  --surface: var(--desktop-surface, #0a080b);
-  --overlay: var(--desktop-overlay, #1a1217);
-  --muted: var(--desktop-muted, #5c4d55);
-  --subtext: var(--desktop-subtext, #96858d);
-  --text: var(--desktop-text, #dfd8dc);
-  --accent: var(--desktop-accent, #e11d48);
-  --secondary: var(--desktop-secondary, #e87a90);
+  --bg: var(--desktop-background, #060407);
+  --surface: var(--desktop-surface, #100a0f);
+  --overlay: var(--desktop-overlay, #21141e);
+  --muted: var(--desktop-muted, #826b76);
+  --subtext: var(--desktop-subtext, #a68f9a);
+  --text: var(--desktop-text, #f7eef0);
+  --accent: var(--desktop-accent, #ff2e63);
+  --secondary: var(--desktop-secondary, #ff477e);
+  --tertiary: var(--desktop-tertiary, #d8b4fe);
+
+  /* Layered frosted-glass tokens aligned with Ghostty (0.68) & Zed (#ad / #52 / #dc). */
+  --glass: color-mix(in srgb, var(--surface) 68%, transparent);
+  --glass-inactive: color-mix(in srgb, var(--surface) 74%, transparent);
+  --glass-elevated: color-mix(in srgb, var(--surface) 90%, transparent);
+  --glass-pill: color-mix(in srgb, var(--overlay) 44%, transparent);
+  --glass-pill-hover: color-mix(in srgb, var(--overlay) 60%, transparent);
+  --glass-pill-active: color-mix(in srgb, var(--overlay) 76%, transparent);
   --hairline: color-mix(in srgb, var(--text) 10%, transparent);
   --hairline-strong: color-mix(in srgb, var(--text) 16%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 72%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);
 
-  --toolbar-bgcolor: var(--bg) !important;
+  /* Firefox native CSS variables mapped to the Obsidian frosted palette. */
+  --toolbar-bgcolor: transparent !important;
   --toolbar-color: var(--text) !important;
-  --toolbar-field-background-color: var(--surface) !important;
+  --toolbar-field-background-color: var(--glass-pill) !important;
   --toolbar-field-color: var(--text) !important;
   --toolbar-field-border-color: var(--hairline) !important;
-  --toolbar-field-focus-background-color: var(--surface) !important;
+  --toolbar-field-focus-background-color: var(--glass-elevated) !important;
   --toolbar-field-focus-color: var(--text) !important;
-  --toolbar-field-focus-border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
-  --lwt-accent-color: var(--bg) !important;
+  --toolbar-field-focus-border-color: var(--accent-border) !important;
+  --lwt-accent-color: transparent !important;
   --lwt-text-color: var(--subtext) !important;
-  --sidebar-background-color: var(--bg) !important;
-  --sidebar-text-color: var(--text) !important;
-  --sidebar-border-color: transparent !important;
-  --tab-selected-bgcolor: var(--surface) !important;
+  --tab-selected-bgcolor: var(--glass-pill-active) !important;
   --tab-selected-textcolor: var(--text) !important;
-  --arrowpanel-background: color-mix(in srgb, var(--surface) 96%, black) !important;
+  --arrowpanel-background: var(--glass-elevated) !important;
   --arrowpanel-color: var(--text) !important;
   --arrowpanel-border-color: var(--hairline-strong) !important;
-  --chrome-content-separator-color: transparent !important;
+  --panel-separator-color: var(--hairline) !important;
+  --chrome-content-separator-color: var(--hairline) !important;
+  --toolbarbutton-hover-background: var(--glass-pill) !important;
+  --toolbarbutton-active-background: var(--glass-pill-hover) !important;
+  --focus-outline-color: var(--accent-border) !important;
+  --input-bgcolor: var(--glass-pill) !important;
+  --input-color: var(--text) !important;
+  --input-border-color: var(--hairline) !important;
 
-  --tab-border-radius: 10px !important;
-  --toolbarbutton-border-radius: 9px !important;
-  --urlbar-icon-border-radius: 8px !important;
+  --tab-min-height: 28px !important;
+  --tab-block-margin: 3px !important;
+  --tab-border-radius: 9px !important;
+  --toolbarbutton-border-radius: 8px !important;
+  --urlbar-icon-border-radius: 7px !important;
   --arrowpanel-border-radius: 14px !important;
 }
 
-#main-window,
-#browser,
-#navigator-toolbox,
-#sidebar-main,
-#sidebar-box {
-  background-color: var(--bg) !important;
+/* Single translucent frosted surface on the root window so Hyprland blurs behind it
+ * cleanly without double-stacking alpha across nested containers. */
+:root,
+html#main-window {
+  appearance: none !important;
+  background-color: var(--glass) !important;
 }
 
+:root:-moz-window-inactive,
+html#main-window:-moz-window-inactive {
+  background-color: var(--glass-inactive) !important;
+}
+
+body,
+#browser,
 #navigator-toolbox,
-#sidebar-main,
+#TabsToolbar,
+#nav-bar,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack,
+browser[transparent="true"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Typography aligned with Quickshell, Walker, and Ghostty. */
+#navigator-toolbox,
+#TabsToolbar,
 #nav-bar,
 menupopup,
 panel,
-findbar {
+tooltip {
   font-family: "Inter", sans-serif !important;
   font-size: 12.5px !important;
 }
 
 #urlbar,
-.urlbarView {
+.urlbarView,
+findbar,
+#statuspanel-label {
   font-family: "GeistMono Nerd Font", "Inter", monospace !important;
   font-size: 12px !important;
 }
 
-/* Strip window controls & clutter for Hyprland tiling. */
+/* Strip window controls & redundant chrome on Hyprland tiling. */
 .titlebar-buttonbox-container,
 .titlebar-spacer[type="pre-tabs"],
 .titlebar-spacer[type="post-tabs"],
@@ -71,47 +114,116 @@ findbar {
 #alltabs-button,
 #PersonalToolbar,
 #pageActionButton,
-#star-button-box:not([open]),
-#TabsToolbar {
+#star-button-box:not([open]) {
   display: none !important;
 }
 
-/* Single ultra-slim top bar */
 #navigator-toolbox {
-  border-bottom: none !important;
-  padding: 5px 8px 3px 8px !important;
+  border-bottom: 1px solid var(--hairline) !important;
 }
 
-#nav-bar {
-  background-color: var(--bg) !important;
-  padding: 0 !important;
+/* Compact horizontal frosted tab pills */
+#TabsToolbar {
+  padding: 2px 6px 0 6px !important;
+}
+
+.tabbrowser-tab:not([pinned]) {
+  padding-inline: 2px !important;
+}
+
+.tab-background {
+  border-radius: 9px !important;
+  margin-block: 3px !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
   box-shadow: none !important;
-  min-height: 36px !important;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+.tabbrowser-tab:hover .tab-background:not([selected], [visuallyselected]) {
+  background-color: var(--glass-pill) !important;
+  border-color: var(--hairline) !important;
+}
+
+.tab-background:is([selected], [selected="true"], [visuallyselected]),
+.tabbrowser-tab:is([selected], [selected="true"], [visuallyselected]) .tab-background {
+  background-color: color-mix(in srgb, var(--overlay) 86%, var(--accent) 14%) !important;
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--hairline-strong)) !important;
+  box-shadow: inset 0 -2px 0 0 var(--accent) !important;
+}
+
+.tab-label {
+  color: var(--subtext) !important;
+  font-weight: 450 !important;
+  opacity: 0.82 !important;
+}
+
+.tabbrowser-tab:is([selected], [selected="true"], [visuallyselected]) .tab-label {
+  color: var(--text) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+
+.tabbrowser-tab:not(:hover) .tab-close-button {
+  opacity: 0 !important;
+  transition: opacity 120ms ease !important;
+}
+
+.tabbrowser-tab:hover .tab-close-button {
+  opacity: 0.78 !important;
+}
+
+#tabs-newtab-button {
+  border-radius: 9px !important;
+  color: var(--subtext) !important;
+}
+
+#tabs-newtab-button:hover {
+  background-color: var(--glass-pill) !important;
+  color: var(--text) !important;
+}
+
+/* Compact navigation & centered frosted URL bar */
+#nav-bar {
+  padding: 0 6px 4px 6px !important;
+  box-shadow: none !important;
+  border: none !important;
+  min-height: 34px !important;
+}
+
+#nav-bar toolbarbutton {
+  color: var(--subtext) !important;
+  transition: color 140ms ease, background-color 140ms ease !important;
+}
+
+#nav-bar toolbarbutton:hover {
+  color: var(--text) !important;
 }
 
 #urlbar-container {
-  --urlbar-container-height: 32px !important;
+  --urlbar-container-height: 30px !important;
   max-width: 680px !important;
   margin-inline: auto !important;
 }
 
 #urlbar-background {
-  border-radius: 11px !important;
-  background-color: var(--surface) !important;
+  border-radius: 9px !important;
+  background-color: var(--glass-pill) !important;
   border: 1px solid var(--hairline) !important;
   box-shadow: none !important;
-  transition: border-color 150ms ease, background-color 150ms ease !important;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease !important;
 }
 
 #urlbar:hover > #urlbar-background {
+  background-color: var(--glass-pill-hover) !important;
   border-color: var(--hairline-strong) !important;
 }
 
 #urlbar[focused="true"] > #urlbar-background,
 #urlbar[open="true"] > #urlbar-background {
-  background-color: color-mix(in srgb, var(--surface) 96%, var(--bg)) !important;
-  border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+  background-color: var(--glass-elevated) !important;
+  border-color: var(--accent-border) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55) !important;
   outline: none !important;
 }
 
@@ -125,8 +237,17 @@ findbar {
   color: var(--text) !important;
 }
 
+#urlbar-input::selection {
+  background-color: var(--accent-soft) !important;
+  color: var(--text) !important;
+}
+
 .urlbarView {
   margin-top: 4px !important;
+}
+
+.urlbarView-body-inner {
+  border-top: 1px solid var(--hairline) !important;
 }
 
 .urlbarView-row {
@@ -135,7 +256,7 @@ findbar {
 }
 
 .urlbarView-row[selected] {
-  background-color: var(--overlay) !important;
+  background-color: var(--glass-pill-active) !important;
   color: var(--text) !important;
 }
 
@@ -143,80 +264,22 @@ findbar {
   color: var(--secondary) !important;
 }
 
-/* Vertical tabs rail (Zen/Arc obsidian aesthetic) */
-#sidebar-main {
-  background-color: var(--bg) !important;
-  border-right: none !important;
-  padding: 4px 6px 8px 6px !important;
+.urlbarView-title-separator {
+  color: var(--muted) !important;
 }
 
-#vertical-tabs .tab-background {
-  border-radius: 10px !important;
-  margin-block: 2px !important;
-  background-color: transparent !important;
-  border: 1px solid transparent !important;
-  box-shadow: none !important;
-  transition: background-color 140ms ease, border-color 140ms ease !important;
-}
-
-#vertical-tabs .tabbrowser-tab:hover .tab-background:not([selected]) {
-  background-color: color-mix(in srgb, var(--surface) 80%, transparent) !important;
-  border-color: var(--hairline) !important;
-}
-
-#vertical-tabs .tab-background[selected="true"] {
-  background-color: var(--surface) !important;
-  border-color: var(--hairline-strong) !important;
-  box-shadow: inset 3px 0 0 0 var(--accent) !important;
-}
-
-#vertical-tabs .tab-label {
-  color: var(--subtext) !important;
-  font-weight: 450 !important;
-}
-
-#vertical-tabs .tabbrowser-tab[selected="true"] .tab-label {
-  color: var(--text) !important;
-  font-weight: 550 !important;
-}
-
-#vertical-tabs .tabbrowser-tab:not(:hover) .tab-close-button {
-  opacity: 0 !important;
-  transition: opacity 120ms ease !important;
-}
-
-#vertical-tabs .tabbrowser-tab:hover .tab-close-button {
-  opacity: 0.75 !important;
-}
-
-/* Zen/Arc framed rounded content viewport */
-#tabbrowser-tabbox {
-  margin: 2px 8px 8px 2px !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
-  border: 1px solid var(--hairline) !important;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
-}
-
-#tabbrowser-tabpanels,
-.browserContainer,
-.browserStack {
-  border-radius: 12px !important;
-  overflow: hidden !important;
-}
-
-/* Rounded buttons, menus, and findbar */
+/* Rounded buttons, menus, popups, tooltips */
 toolbarbutton,
 .toolbarbutton-icon {
-  border-radius: 9px !important;
-}
-
-toolbarbutton:hover > .toolbarbutton-icon {
-  background-color: var(--surface) !important;
+  border-radius: 8px !important;
 }
 
 menupopup,
 panel {
+  --panel-background: var(--glass-elevated) !important;
+  --panel-color: var(--text) !important;
+  --panel-border-color: var(--hairline-strong) !important;
+  --panel-border-radius: 14px !important;
   border-radius: 14px !important;
 }
 
@@ -226,8 +289,37 @@ menu {
   margin-inline: 4px !important;
 }
 
+menuitem[_moz-menuactive="true"],
+menu[_moz-menuactive="true"] {
+  background-color: var(--glass-pill-hover) !important;
+  color: var(--text) !important;
+}
+
+tooltip {
+  background-color: var(--glass-elevated) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  border-radius: 8px !important;
+  padding: 4px 8px !important;
+}
+
+/* Sleek frosted link-hover status pill */
+#statuspanel {
+  margin: 8px !important;
+}
+
+#statuspanel-label {
+  background-color: var(--glass-elevated) !important;
+  color: var(--subtext) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  border-radius: 8px !important;
+  padding: 4px 10px !important;
+  font-size: 11px !important;
+}
+
+/* Frosted findbar */
 findbar {
-  background-color: var(--bg) !important;
+  background-color: var(--glass-elevated) !important;
   color: var(--text) !important;
   border-top: 1px solid var(--hairline) !important;
   padding: 6px 10px !important;
@@ -235,6 +327,12 @@ findbar {
 
 .findbar-textbox {
   border-radius: 9px !important;
-  background-color: var(--surface) !important;
+  background-color: var(--glass-pill) !important;
+  color: var(--text) !important;
   border: 1px solid var(--hairline) !important;
+}
+
+.findbar-textbox:focus {
+  border-color: var(--accent-border) !important;
+  outline: none !important;
 }

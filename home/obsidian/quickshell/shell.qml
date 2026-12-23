@@ -14,9 +14,9 @@ PanelWindow {
     right: true
   }
 
-  margins.top: 8
-  implicitHeight: 38
-  exclusiveZone: 44
+  margins.top: 6
+  implicitHeight: 36
+  exclusiveZone: 36
   color: "transparent"
 
   // Centered Dynamic Island pill
@@ -40,7 +40,7 @@ PanelWindow {
       anchors.centerIn: parent
       spacing: 10
 
-      ThemePicker {}
+      AmbientCenter {}
 
       Loader {
         source: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") !== ""

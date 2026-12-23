@@ -1,18 +1,26 @@
 {
-  config,
+  osConfig,
   userPkgs,
   ...
 }:
 
 let
-  state = "${config.xdg.stateHome}/obsidian-theme";
+  p = osConfig.obsidian.palette;
 in
 {
   programs.hyprlock = {
     enable = true;
     package = userPkgs.hyprlock;
     extraConfig = ''
-      source = ${state}/hyprlock-colors.conf
+      $bg = rgb(${p.surfaceHex})
+      $surface = rgba(${p.surfaceHex}b3)
+      $overlay = rgba(${p.overlayHex}99)
+      $glass_border = rgba(${p.textHex}29)
+      $text = rgb(${p.textHex})
+      $subtext = rgb(${p.subtextHex})
+      $accent = rgb(${p.accentHex})
+      $accent_dim = rgba(${p.accentHex}99)
+      $red = rgb(${p.redHex})
 
       general {
         hide_cursor = true

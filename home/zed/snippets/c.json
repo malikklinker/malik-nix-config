@@ -1,0 +1,63 @@
+{
+  "Main function": {
+    "prefix": "main",
+    "body": [
+      "#include <stdio.h>",
+      "",
+      "int main(void) {",
+      "    $0",
+      "    return 0;",
+      "}"
+    ],
+    "description": "Minimal C main function"
+  },
+  "Main function with args": {
+    "prefix": "maina",
+    "body": [
+      "#include <stdio.h>",
+      "",
+      "int main(int argc, char *argv[]) {",
+      "    (void)argc;",
+      "    (void)argv;",
+      "    $0",
+      "    return 0;",
+      "}"
+    ],
+    "description": "C main function with argc/argv"
+  },
+  "Pragma once": {
+    "prefix": "pragma",
+    "body": ["#pragma once", "", "$0"],
+    "description": "Header pragma once"
+  },
+  "Include guard": {
+    "prefix": "guard",
+    "body": [
+      "#ifndef ${1:HEADER_H}",
+      "#define ${1:HEADER_H}",
+      "",
+      "$0",
+      "",
+      "#endif /* ${1:HEADER_H} */"
+    ],
+    "description": "Traditional C include guard"
+  },
+  "Typedef struct": {
+    "prefix": "struct",
+    "body": [
+      "typedef struct ${1:Name} {",
+      "    $0",
+      "} ${1:Name};"
+    ],
+    "description": "Typedef struct declaration"
+  },
+  "For index loop": {
+    "prefix": "fori",
+    "body": [
+      "for (size_t ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "size_t index loop"
+  }
+}

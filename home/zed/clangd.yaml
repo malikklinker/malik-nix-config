@@ -1,0 +1,85 @@
+Diagnostics:
+  UnusedIncludes: Strict
+  ClangTidy:
+    Add:
+      - bugprone-*
+      - performance-*
+      - readability-redundant-*
+      - misc-unused-*
+    Remove:
+      - bugprone-easily-swappable-parameters
+
+InlayHints:
+  Enabled: Yes
+  ParameterNames: Yes
+  DeducedTypes: Yes
+  Designators: Yes
+  BlockEnd: No
+
+Hover:
+  ShowAKA: Yes
+
+Completion:
+  HeaderInsertion: IWYU
+
+Index:
+  StandardLibrary: Yes
+---
+# Force strict C mode for .c files so clangd uses C stdlib headers (<stdlib.h>, <math.h>, etc.)
+# and disable cross-scope completion so C++ std::* symbols never leak into C files.
+If:
+  PathMatch: .*\.c$
+CompileFlags:
+  Add:
+    - -xc
+Completion:
+  AllScopes: No
+---
+# Treat .h headers as C headers by default (matching Zed's file_types.C = ["*.h"]).
+# Without this, clangd parses .h files as Objective-C++/C++ and populates its shared stdlib
+# index with <cstdlib>/<cmath>. C++ projects with .h headers can override via a local .clangd.
+If:
+  PathMatch: .*\.h$
+CompileFlags:
+  Add:
+    - -xc-header
+Completion:
+  AllScopes: No
+---
+# Force C++ mode + all-scopes completion + modernize checks for C++ sources.
+If:
+  PathMatch:
+    - .*\.cpp$
+    - .*\.cc$
+    - .*\.cxx$
+CompileFlags:
+  Add:
+    - -xc++
+Completion:
+  AllScopes: Yes
+Diagnostics:
+  ClangTidy:
+    Add:
+      - modernize-*
+    Remove:
+      - modernize-use-trailing-return-type
+      - modernize-avoid-c-arrays
+---
+# Force C++ header mode + all-scopes completion + modernize checks for C++ headers.
+If:
+  PathMatch:
+    - .*\.hpp$
+    - .*\.hh$
+    - .*\.hxx$
+CompileFlags:
+  Add:
+    - -xc++-header
+Completion:
+  AllScopes: Yes
+Diagnostics:
+  ClangTidy:
+    Add:
+      - modernize-*
+    Remove:
+      - modernize-use-trailing-return-type
+      - modernize-avoid-c-arrays

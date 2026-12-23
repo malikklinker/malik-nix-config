@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "context": "Editor",
+    "bindings": {
+      "alt-o": "editor::SwitchSourceHeader"
+    }
+  },
+  {
+    "context": "Editor && vim_mode == helix_normal && !menu",
+    "bindings": {
+      "g o": "editor::SwitchSourceHeader",
+      "space w": "workspace::Save",
+      "space q": "pane::CloseActiveItem",
+      "space e": "project_panel::ToggleFocus",
+      "space t": "task::Spawn",
+      "space shift-t": "task::Rerun",
+      "space g": "git_panel::ToggleFocus",
+      "space x": "diagnostics::Deploy",
+      "space =": "editor::Format",
+      "space i": "editor::ToggleInlayHints",
+      "space z": "workspace::ToggleCenteredLayout",
+      "space shift-d": "debugger::Start",
+      "space shift-b": "editor::ToggleBreakpoint",
+      "space `": "terminal_panel::ToggleFocus"
+    }
+  },
+  {
+    "context": "Dock",
+    "bindings": {
+      "ctrl-w h": "workspace::ActivatePaneLeft",
+      "ctrl-w l": "workspace::ActivatePaneRight",
+      "ctrl-w k": "workspace::ActivatePaneUp",
+      "ctrl-w j": "workspace::ActivatePaneDown"
+    }
+  }
+]

@@ -22,6 +22,7 @@ let
     cp ${./theme/thunar.css.in} "$out/thunar.css.in"
     cp ${./theme/firefox-palette.css.in} "$out/firefox-palette.css.in"
     cp ${./theme/tridactyl.css.in} "$out/tridactyl.css.in"
+    cp ${./theme/vlc.qss.in} "$out/vlc.qss.in"
     cp ${./vivaldi/desktop.css} "$out/vivaldi-base.css"
     mkdir -p "$out/wallpapers" "$out/fastfetch"
     cp ${./wallpapers/midnight-blue.png} "$out/wallpapers/midnight-blue.png"

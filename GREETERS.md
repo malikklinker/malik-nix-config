@@ -1,9 +1,17 @@
-# Graphical greeter investigation — 2026-10-18
+# Greeter notes — 2026-10-18 (updated 2026-12-09)
 
-The main `zephyrus` configuration uses **SDDM with KWin on Wayland and a custom
-Midnight Blue theme**, from `modules/greeter-sddm.nix`.
-UWSM-managed Hyprland is the desktop session. `zephyrus-sddm` is a
-compatibility alias for the same configuration.
+## Current configurations
+
+- **`obsidian`**: Uses **`greetd` + minimal Hyprland + Quickshell** (`modules/obsidian/greeter-quickshell.nix`, `modules/obsidian/greeter/shell.qml`), launching `uwsm start -- hyprland-uwsm.desktop` (with `Hyprland` selectable as a secondary session).
+  - Reuses the exact same Aquamarine >= 0.15 / `AQ_DRM_DEVICES=/dev/dri/amd-igpu` compositor stack already proven on the HX 370 OLED panel, avoiding KWin/Qt SDDM overhead or a separate wlroots (`cage`) DRM path.
+  - Pre-blurs the active Obsidian wallpaper at build time (`imagemagick`) and renders a frosted OLED Dynamic Island (theme badge, clock, battery %, session selector, Sleep/Restart/Power with confirmation) and login card matching `home/obsidian/quickshell/` and `home/obsidian/hyprlock.nix`.
+  - Ships `obsidian-greeter-preview` to preview the greeter live inside a running session (`Esc` or "Close Preview" exits).
+  - Keeps `console.colors` mapped to the active Obsidian OLED palette for early boot / TTY fallback; `modules/obsidian/greeter-tuigreet.nix` remains available as a minimal TUI fallback.
+- **`zephyrus`**: Keeps **SDDM with KWin on Wayland** (`modules/greeter-sddm.nix`) and the custom `modules/sddm/` theme driven by `zephyrus.mainTheme`. `zephyrus-sddm` remains a compatibility alias.
+
+---
+
+## Historical investigation (SDDM on `zephyrus`)
 
 The Midnight Blue theme replaces Catppuccin as of 2026-11-13. It shares GRUB's
 mountain wallpaper and palette, with bundled JetBrains Mono fonts, a large clock,

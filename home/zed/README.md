@@ -1,110 +1,66 @@
 # Zed
 
-The Home Manager module in `../zed.nix` installs Zed with writable settings and
-keymaps. The shared desktop theme adapter generates `desktop-theme/zed.json`,
-linked into Zed as the Desktop theme. Restart Zed if a palette change is not
-reflected immediately.
+The Home Manager module in `../zed.nix` configures Zed for **C, C++, Rust, Zig, Python, and Fortran** development in **Helix mode**, with Nix-provided language servers, formatters, tasks, pinned offline extensions, and GDB debugging.
 
-The layout follows the Helix setup: relative line numbers, soft wrapping, subtle
-indent guides, no cursor-line highlight or buffer tabs, and no inlay hints or
-inline Git blame. Errors and warnings use Zed's default display.
-Formatting is manual.
+Aesthetics are managed separately: the shared desktop theme adapter generates `desktop-theme/zed.json` (linked as the `Desktop` theme), and `icons.nix` pins the monochrome Material Icon Theme.
 
-Helix mode provides selection-first editing, `v` to extend selections, `s` to
-select regex matches, and `m i` / `m a` text objects. It is still an incomplete
-emulation of Helix. Yank/delete/paste use internal registers; Space y / Space p
-use the system clipboard. Normal/select-mode shortcuts:
+## Editor Defaults & Helix Mode
+
+- **Helix mode** with `which_key` popups (300 ms delay) and relative line numbers.
+- **Format on save** enabled globally, with auto-newline and trailing-whitespace cleanup.
+- **Snappy LSP hints without layout shift** (auto-completions with word fallback, function signatures, no AI ghost text, inlay hints off by default; toggle inlay hints on demand with `Space i`).
+- **Clean diagnostics**: wavy underlines only (inline error text disabled); inspect details on hover, in the status bar, with `Space k`, `F8` / `Shift+F8`, or `Space x`.
+- **Inline Git blame** on the current line.
+- **Integrated terminal** auto-activates Python `.venv` environments for Fish.
+- **File scan exclusions** skip `target/`, `build/`, `CMakeFiles/`, `.zig-cache/`, `zig-out/`, `.venv/`, and Python cache directories.
+
+### Keybindings (Helix Normal Mode)
+
+Built-in Helix bindings (`Space f` find file, `Space b` buffers, `Space /` search, `Space k` hover, `Space a` code actions, `Space r` rename, `Space s`/`Space S` symbols, `Space y`/`Space p` system clipboard, `gd`/`gr`/`gi`/`gy` goto, `mi`/`ma` text objects) are preserved and extended with:
 
 | Keys | Action |
 | --- | --- |
-| Space f / Space Space | Find file |
-| Space / | Search project (editable multibuffer) |
-| Space e | Focus project tree |
-| Space b | Switch buffer |
-| Space k | Hover documentation |
-| Space a / Space r / Space = | Code actions / rename / format |
-| Space s / Space Shift-s | File / project symbols |
-| Space d | Next diagnostic |
-| Space w (normal mode) | Save |
-| Space q | Close active buffer (prompts for unsaved changes) |
-| Space x x | Project diagnostics |
-| Space g g | Git panel |
-| Space z | Centered layout |
+| `Alt+o` / `g o` | Switch between C/C++ header and source file |
+| `Space w` | Save file |
+| `Space q` | Close active tab |
+| `Space e` | Toggle project explorer |
+| `Space t` / `Space T` | Run task picker / rerun last task |
+| `Space g` | Toggle Git panel |
+| `Space x` | Project diagnostics |
+| `Space =` | Format buffer |
+| `Space i` | Toggle inlay hints |
+| `Space z` | Toggle centered layout |
+| `Space D` / `Space B` | Start debugger / toggle breakpoint |
+| `Space \`` | Toggle integrated terminal |
+| `Ctrl+w h/j/k/l` | Navigate panes (works from docks too) |
 
-Launch with `zeditor /path/to/project`. New projects open in Restricted Mode;
-trust your project through that indicator to enable language servers and tasks.
-Nix, Python (ty + Ruff), Fortran, C/C++, Rust, Lua, LaTeX, Markdown,
-and TOML language servers use Nix store binaries, matching Helix. Nixfmt, Ruff,
-StyLua, and fprettify provide explicit formatting for their languages. LaTeX
-and Markdown support installs through the LaTeX and Marksman extensions;
-TOML explicitly selects Taplo. Use Ctrl-w for pane navigation/splits; Space w
-is reserved for saving, as in the Helix configuration.
+## Languages & Tooling
 
-## Fortran
+All language servers, formatters, and build tools are wired directly from Nix (`extraPackages` and explicit store paths):
 
-`fortran.nix` installs a local development extension based on the pinned upstream
-0.0.3 WASM package. It adds symbol outlines, bracket matching, Vim function/type
-text objects, program run buttons, more file suffixes, and fixes the indentation
-and highlight capture names. The Material icon theme provides Fortran file icons.
-The upstream installation is backed up under `~/.local/share/zed/extensions-backups`.
+- **C / C++**: `clangd` (background indexing, curated `clang-tidy` checks, unused-include diagnostics, Hover AKA, IWYU auto header insertion, `--pch-storage=memory`, and `--query-driver=**` for Nix wrapped compilers via `~/.config/clangd/config.yaml`), unified C/C++ formatting (`~/.clang-format`: LLVM base, 4-space indent, 80-col limit, attached braces, left-aligned pointers) on save, `neocmakelsp` + `cmake-format`, plus `cmake`, `ninja`, `bear`, `ccache`, `valgrind`, `cppcheck`, and `gdb`.
+  - `.h` files default to **C** in both Zed and `clangd` (`-xc-header`, `AllScopes: No`) so C headers don't trigger C++ errors or pull `<cstdlib>`/`<cmath>` into C completions; C++-only `modernize-*` checks and `AllScopes: Yes` are scoped to C++ extensions (`.cpp`, `.hpp`, etc.). Use `.hpp` for C++ headers, or add a project-local `.clangd` (`CompileFlags: { Add: [-xc++] }`) in C++ projects that use `.h`.
+  - Press `Alt+o` or `g o` to flip between matching `.h`/`.hpp` and `.c`/`.cpp` files.
+  - For CMake projects, run **CMake: Configure (Debug + compile_commands)** (`Space t`) to generate and symlink `compile_commands.json` for `clangd`. For Makefile projects, run **C/C++: Bear + Make**.
+  - For single-file experiments, use the Debug (+ ASan/UBSan), Release (`-O2`), or **Valgrind** tasks from `Space t`.
+  - Starter snippets (`main`, `maina`, `pragma`, `guard`, `struct`, `class`, `ns`, `forr`, `fori`, `println`) are installed in `snippets/c.json` and `snippets/c++.json`.
+- **Rust**: `rust-analyzer` with **Clippy** on check, proc-macros, build scripts, all features, offline `sysrootSrc` (`RUST_SRC_PATH`), and tuned inlay hints, plus `rustfmt` on save, `cargo-nextest`, starter snippets (`snippets/rust.json`), and Cargo run/release/test/nextest/clippy/offline tasks.
+- **Zig**: `zig.nix` installs the pinned offline `zig` extension (auto-update disabled), `zls` configured with explicit `zig_exe_path` and `zig_lib_path` plus inlay hints, `zig fmt` on save, Zig 0.17 starter snippets (`snippets/zig.json`), and build/run/test/release/current-file tasks.
+- **Offline docs & man pages**: `home/dev.nix` provides `offline-docs` (`rust [std|book|ref|cargo|rbe|nomicon]`, `c`, `cpp`, `zig`, `zig-std`, `crates`) backed by official Rust HTML docs, `cppreference-doc`, and `zig.doc`. `hosts/base.nix` enables C/POSIX/Linux `man` pages (`man 2`, `man 3`, `man 3p`) and `strace`.
+- **Python**: `ty` (workspace type checking, auto-imports, toggleable inlay hints, and completions) + `ruff` (curated global rules via `~/.config/ruff/ruff.toml` — `E, F, I, UP, B, SIM` — with import sorting, autofix, docstring formatting, and 88-col formatting on save, automatically overridden by project `pyproject.toml`/`ruff.toml`) + `uv` task integration.
+  - `programs.nix-ld` is enabled in `hosts/base.nix` with common C/C++ and scientific shared libraries so `uv`-managed Python builds and compiled PyPI wheels (`numpy`, `scipy`, `torch`, `pydantic`, `debugpy`, etc.) run natively on NixOS.
+  - System Python (`hosts/base.nix`) includes the scientific stack (`numpy`, `matplotlib`, `scipy`, `pandas`, `sympy`, `ipykernel`, `jupyterlab`, `jupytext`, `marimo`) plus `pytest`, `debugpy`, `ipython`, and `pip`.
+  - Tasks (`Space t`): run current file (supports PEP 723 `# /// script` inline metadata, `pyproject.toml` via `uv run`, `.venv`, and system `python3`), `pytest` (all, current file, or current test under cursor), `ty check`, `ruff check`, `uv sync`, and `IPython REPL`.
+  - Starter snippets (`main`, `ifmain`, `def`, `dc`, `cls`, `test`, `uvscript`, `cell`) are installed in `snippets/python.json`.
+- **Fortran**: `fortran.nix` installs the pinned local Fortran extension (outlines, brackets, text objects, runnables), `fortls`, manual `fprettify` formatting (`Space =`), snippets, and `gfortran`/`fpm` tasks (`Space t`).
+- **Supporting languages**: Nix (`nil` + `nixfmt`), Lua (`lua-language-server` + `stylua`), Shell (`bash-language-server` + `shfmt` + `shellcheck`), TOML (`taplo`), Markdown (`marksman`), LaTeX (`texlab`), and Typst (`tinymist` + `typstyle`).
 
-Fortls provides completion, hover, signatures, definitions, references, rename,
-diagnostics, and experimental code actions. Configure project source/include
-paths and preprocessor definitions in `.fortlsrc` when needed. It does not replace
-compiler diagnostics.
+## Debugging
 
-- `Space s`: file symbols; `Ctrl+Shift+B`: outline panel.
-- `gd`, `gr`, `Space r`: definition, references, rename.
-- `Ctrl+Shift+I` or `Space =`: format with fprettify, two-space indentation.
-  Formatting is manual because fprettify targets modern free-form Fortran.
-- `Alt+Shift+T`: task picker; search for `Fortran:`. `Alt+T` reruns the last task.
-- Snippets: `program`, `module`, `subroutine`, `function`, `dtype`, `doloop`,
-  `doconcurrent`, `selectcase`, `isoenv`, and `allocstat`.
+- **C / C++ / Rust / Zig**: `zed.nix` configures NixOS-native **GDB** (`gdb --interpreter=dap`), and `home/dev.nix` also installs `lldb` on the shell PATH. Global launch profiles live in `~/.config/zed/debug.json`.
+- **Python**: global **Debugpy** launch profiles (`~/.config/zed/debug.json`) support debugging the current file, `pytest` (current file or full suite), and attaching to `localhost:5678`, backed by system `debugpy` and `nix-ld`.
+- Press `Space B` to toggle breakpoints and `Space D` (or `F4`) to launch a debug session.
 
-Standalone build/run tasks use gfortran with debug symbols, warnings, runtime
-checks, and a backtrace. Compiler artifacts stay under `~/.cache/zed/fortran`.
-They compile only the selected file; multi-file projects should have an fpm,
-Make, or CMake build definition. Project tasks find the closest definition above
-the active file. Project run/test tasks support fpm; Make/CMake projects can add
-their own executable and test tasks in `.zed/tasks.json`. The standalone run
-button takes no program arguments; use a project task for argument-driven runs.
+## Notebooks & REPL
 
-The local extension is intentionally pinned so an automatic upstream update
-cannot overwrite these query fixes. Update the archive version/hash explicitly
-when rebasing it. No debugger adapter is added by this configuration.
-
-## Python environments
-
-Zed runs `ty` and `ruff` from the Nix store with `basedpyright` and `pyright`
-disabled. `ty` automatically discovers project virtual environments (such as
-`.venv` created by `uv`) and falls back to the system Python environment
-(`/run/current-system/sw/bin/python3`, which includes NumPy, Matplotlib, SciPy,
-pandas, SymPy, Marimo, ipykernel, JupyterLab, and Jupytext). Override the active
-environment per project via `pyproject.toml` (`[tool.ty.environment]`) or Zed's
-`toolchain: select` picker.
-
-## Notebooks and REPL
-
-`notebooks.nix` registers the system Python environment as the `python3-system`
-Jupyter kernel (`~/.local/share/jupyter/kernels/python3-system/kernel.json`) and
-enables Zed's built-in REPL:
-
-- **Zed inline REPL:** Split any `.py` file into cells with `# %%` and press
-  `Ctrl+Shift+Enter` (`repl: run`) to execute the current cell or selection with
-  inline output, Matplotlib plots, and SymPy expressions. Use `repl: clear outputs`
-  to clear inline results, or `repl: sessions` to switch to a project `.venv`
-  kernel.
-- **Marimo (reactive `.py` notebooks):** Run `marimo new` for a blank browser
-  scratchpad or `marimo edit --watch file.py` to edit a notebook in the browser
-  while live-reloading edits made in Zed. Both are also available from Zed's
-  task picker (`Alt+Shift+T`).
-- **JupyterLab (`.ipynb` files):** Run `jupyter lab` (or the `JupyterLab: Open in
-  project` Zed task) when working directly with `.ipynb` files. `jupytext` is
-  also installed for pairing or converting `.ipynb` and `.py` files.
-
-`icons.nix` pins the Material icon theme with all file and folder icons recolored
-to the desktop's muted blue-gray (`#8a98aa`). Shapes and transparency are retained.
-
-The initial installation uses the user Nix profile to avoid switching unrelated
-pending system changes. After a Home Manager rebuild installs Zed, the duplicate
-user-profile entry can be removed with `nix profile remove zed-editor`.
+`notebooks.nix` registers the system Python environment as the `python3-system` Jupyter kernel for Zed's inline REPL (`# %%` cells + `Ctrl+Shift+Enter`), along with tasks for **Marimo** and **JupyterLab**.

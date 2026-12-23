@@ -1,44 +1,50 @@
-/* Obsidian OLED Firefox newtab & Tridactyl canvas. */
+/* Obsidian Frosted-Glass OLED Firefox Content & Internal Pages
+ * Lets Hyprland's real compositor blur shine through newtab, blank, Tridactyl,
+ * and internal about: pages — matching Ghostty and Zed's frosted glass.
+ */
 @import url("desktop-palette.css");
 
 :root {
-  --bg: var(--desktop-background, #020204);
-  --surface: var(--desktop-surface, #0a080b);
-  --overlay: var(--desktop-overlay, #1a1217);
-  --muted: var(--desktop-muted, #5c4d55);
-  --subtext: var(--desktop-subtext, #96858d);
-  --text: var(--desktop-text, #dfd8dc);
-  --accent: var(--desktop-accent, #e11d48);
-  --secondary: var(--desktop-secondary, #e87a90);
-  --hairline: color-mix(in srgb, var(--text) 12%, transparent);
+  --bg: var(--desktop-background, #060407);
+  --surface: var(--desktop-surface, #100a0f);
+  --overlay: var(--desktop-overlay, #21141e);
+  --muted: var(--desktop-muted, #826b76);
+  --subtext: var(--desktop-subtext, #a68f9a);
+  --text: var(--desktop-text, #f7eef0);
+  --accent: var(--desktop-accent, #ff2e63);
+  --secondary: var(--desktop-secondary, #ff477e);
+  --hairline: color-mix(in srgb, var(--text) 10%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--text) 16%, transparent);
+  --glass-pill: color-mix(in srgb, var(--overlay) 46%, transparent);
+  --glass-pill-hover: color-mix(in srgb, var(--overlay) 64%, transparent);
+  --glass-card: color-mix(in srgb, var(--surface) 58%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 72%, transparent);
 }
 
+/* Transparent frosted canvas for built-in newtab, home, blank, and private pages. */
 @-moz-document url("about:home"), url("about:newtab"), url("about:blank"), url("about:privatebrowsing") {
+  html,
   body {
-    background-color: var(--bg) !important;
+    background-color: transparent !important;
+    background-image: radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--accent) 7%, transparent) 0%,
+      transparent 58%
+    ) !important;
     color: var(--text) !important;
     font-family: "Inter", sans-serif !important;
-    --newtab-background-color: var(--bg) !important;
-    --newtab-background-color-secondary: var(--surface) !important;
+    --newtab-background-color: transparent !important;
+    --newtab-background-color-secondary: var(--glass-card) !important;
     --newtab-text-primary-color: var(--text) !important;
     --newtab-text-secondary-color: var(--subtext) !important;
     --newtab-primary-action-background: var(--accent) !important;
     --newtab-primary-element-text-color: var(--bg) !important;
     --newtab-border-color: var(--hairline) !important;
-    --newtab-element-hover-color: var(--overlay) !important;
+    --newtab-element-hover-color: var(--glass-pill-hover) !important;
   }
 }
 
 @-moz-document url("about:home"), url("about:newtab") {
-  body {
-    background-image:
-      radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.12) 0%, rgba(2, 2, 4, 0.65) 100%),
-      url("wallpaper.png") !important;
-    background-size: cover !important;
-    background-position: center !important;
-    background-attachment: fixed !important;
-  }
-
   .logo-and-wordmark {
     display: none !important;
   }
@@ -46,17 +52,18 @@
   .search-wrapper .search-handoff-button,
   .search-wrapper input {
     border-radius: 999px !important;
-    background-color: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+    background-color: var(--glass-pill) !important;
     border: 1px solid var(--hairline) !important;
-    backdrop-filter: blur(22px) !important;
     color: var(--text) !important;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45) !important;
-    transition: border-color 160ms ease !important;
+    font-family: "GeistMono Nerd Font", "Inter", monospace !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32) !important;
+    transition: border-color 150ms ease, background-color 150ms ease !important;
   }
 
   .search-wrapper .search-handoff-button:hover,
   .search-wrapper input:focus {
-    border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important;
+    background-color: var(--glass-pill-hover) !important;
+    border-color: var(--accent-border) !important;
   }
 
   .top-site-outer .tile,
@@ -65,16 +72,16 @@
   }
 
   .top-site-outer .tile {
-    background-color: color-mix(in srgb, var(--surface) 74%, transparent) !important;
+    background-color: var(--glass-pill) !important;
     border: 1px solid var(--hairline) !important;
-    backdrop-filter: blur(18px) !important;
     box-shadow: none !important;
-    transition: transform 150ms ease, border-color 150ms ease !important;
+    transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease !important;
   }
 
   .top-site-outer:hover .tile,
   .top-site-outer.active .tile {
-    border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important;
+    background-color: var(--glass-pill-hover) !important;
+    border-color: var(--accent-border) !important;
     transform: translateY(-2px) !important;
   }
 
@@ -86,17 +93,22 @@
 
   .personalize-button {
     border-radius: 999px !important;
-    background-color: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+    background-color: var(--glass-pill) !important;
     border: 1px solid var(--hairline) !important;
     color: var(--subtext) !important;
   }
+
+  .personalize-button:hover {
+    background-color: var(--glass-pill-hover) !important;
+    color: var(--text) !important;
+  }
 }
 
-/* Quiet OLED ambient canvas for Tridactyl's newtab (zero corny branding box). */
+/* Quiet frosted-glass canvas for Tridactyl's newtab (uses real Hyprland blur). */
 @-moz-document url-prefix("moz-extension://") {
   html.TridactylOwnNamespace:has(#trinewtab) {
     height: 100% !important;
-    background-color: var(--bg) !important;
+    background-color: transparent !important;
   }
 
   html.TridactylOwnNamespace:has(#trinewtab) body {
@@ -112,13 +124,12 @@
     justify-content: flex-end !important;
     align-items: center !important;
     font-family: "GeistMono Nerd Font", monospace !important;
-    background-color: var(--bg) !important;
-    background-image:
-      radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.10) 0%, rgba(2, 2, 4, 0.55) 100%),
-      url("wallpaper.png") !important;
-    background-size: cover !important;
-    background-position: center !important;
-    background-attachment: fixed !important;
+    background-color: transparent !important;
+    background-image: radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--accent) 7%, transparent) 0%,
+      transparent 58%
+    ) !important;
   }
 
   html.TridactylOwnNamespace:has(#trinewtab) #trinewtab {
@@ -129,16 +140,57 @@
     content: "o open   ·   t tab   ·   b buffers   ·   f hints   ·   j/k tabs   ·   : cmd";
     padding: 9px 20px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 76%, transparent);
+    background: var(--glass-pill);
     border: 1px solid var(--hairline);
-    backdrop-filter: blur(20px);
     color: var(--subtext);
     font-size: 11px;
     letter-spacing: 0.06em;
   }
 }
 
+/* Theme Firefox internal pages (Preferences, Add-ons, Config, Downloads) to match Obsidian. */
+@-moz-document url-prefix("about:preferences"),
+  url-prefix("about:addons"),
+  url-prefix("about:config"),
+  url-prefix("about:downloads"),
+  url-prefix("about:profiles"),
+  url-prefix("about:support") {
+  :root,
+  html,
+  body {
+    --in-content-page-background: transparent !important;
+    --in-content-page-color: var(--text) !important;
+    --in-content-text-color: var(--text) !important;
+    --in-content-deemphasized-text: var(--subtext) !important;
+    --in-content-box-background: var(--glass-card) !important;
+    --in-content-box-background-odd: var(--glass-pill) !important;
+    --in-content-box-border-color: var(--hairline) !important;
+    --in-content-border-color: var(--hairline) !important;
+    --in-content-border-hover: var(--hairline-strong) !important;
+    --in-content-border-active: var(--accent-border) !important;
+    --in-content-button-background: var(--glass-pill) !important;
+    --in-content-button-background-hover: var(--glass-pill-hover) !important;
+    --in-content-button-background-active: var(--glass-pill-hover) !important;
+    --in-content-primary-button-background: var(--accent) !important;
+    --in-content-primary-button-background-hover: var(--secondary) !important;
+    --in-content-primary-button-text-color: var(--bg) !important;
+    --in-content-accent-color: var(--accent) !important;
+    --in-content-accent-color-active: var(--secondary) !important;
+    --in-content-link-color: var(--secondary) !important;
+    --in-content-link-color-hover: var(--accent) !important;
+    --in-content-table-background: var(--glass-card) !important;
+    --background-color-canvas: transparent !important;
+    --background-color-box: var(--glass-card) !important;
+    --border-color-card: var(--hairline) !important;
+    --color-accent-primary: var(--accent) !important;
+    background-color: transparent !important;
+    color: var(--text) !important;
+    font-family: "Inter", sans-serif !important;
+  }
+}
+
+/* Slim translucent scrollbars matching Zed and Walker. */
 :root {
-  scrollbar-color: var(--overlay) var(--bg);
+  scrollbar-color: color-mix(in srgb, var(--text) 18%, transparent) transparent;
   scrollbar-width: thin;
 }

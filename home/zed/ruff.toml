@@ -1,0 +1,21 @@
+# Global Ruff defaults (automatically overridden by any project-local
+# pyproject.toml, ruff.toml, or .ruff.toml).
+line-length = 88
+
+[lint]
+select = [
+  "E",   # pycodestyle errors
+  "F",   # Pyflakes
+  "I",   # isort (import sorting)
+  "UP",  # pyupgrade (modern Python idioms)
+  "B",   # flake8-bugbear (likely bugs and design issues)
+  "SIM", # flake8-simplify
+]
+# Let Ruff's formatter handle line wrapping without noisy E501 warnings on
+# long URLs, strings, or comments.
+ignore = ["E501"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true

@@ -1,0 +1,82 @@
+{
+  "Main entrypoint": {
+    "prefix": "main",
+    "body": [
+      "def main() -> None:",
+      "    $0",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "    main()"
+    ],
+    "description": "Typed main() function and __main__ guard"
+  },
+  "If main guard": {
+    "prefix": "ifmain",
+    "body": [
+      "if __name__ == \"__main__\":",
+      "    $0"
+    ],
+    "description": "Standard __main__ guard"
+  },
+  "Typed function": {
+    "prefix": "def",
+    "body": [
+      "def ${1:name}(${2:args}) -> ${3:None}:",
+      "    $0"
+    ],
+    "description": "Function with return type annotation"
+  },
+  "Dataclass": {
+    "prefix": "dc",
+    "body": [
+      "from dataclasses import dataclass",
+      "",
+      "",
+      "@dataclass(slots=True)",
+      "class ${1:Name}:",
+      "    ${2:field}: ${3:int}",
+      "    $0"
+    ],
+    "description": "Slotted dataclass skeleton"
+  },
+  "Class": {
+    "prefix": "cls",
+    "body": [
+      "class ${1:Name}:",
+      "    def __init__(self${2:, }) -> None:",
+      "        $0"
+    ],
+    "description": "Python class with typed __init__"
+  },
+  "Pytest test function": {
+    "prefix": "test",
+    "body": [
+      "def test_${1:behavior}() -> None:",
+      "    $0"
+    ],
+    "description": "Pytest test function"
+  },
+  "UV inline script (PEP 723)": {
+    "prefix": "uvscript",
+    "body": [
+      "# /// script",
+      "# requires-python = \">=3.12\"",
+      "# dependencies = [",
+      "#     \"${1:numpy}\",",
+      "# ]",
+      "# ///",
+      "",
+      "$0"
+    ],
+    "description": "PEP 723 inline script metadata for uv run"
+  },
+  "REPL cell": {
+    "prefix": "cell",
+    "body": [
+      "# %% ${1:Section}",
+      "$0"
+    ],
+    "description": "Zed / Jupyter interactive REPL cell"
+  }
+}

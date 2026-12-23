@@ -1,0 +1,84 @@
+{
+  "Main (std.process.Init + Io.File.Writer)": {
+    "prefix": "main",
+    "body": [
+      "const std = @import(\"std\");",
+      "const Io = std.Io;",
+      "",
+      "pub fn main(init: std.process.Init) !void {",
+      "    const io = init.io;",
+      "    var stdout_buffer: [1024]u8 = undefined;",
+      "    var stdout_file_writer: Io.File.Writer = .init(.stdout(), io, &stdout_buffer);",
+      "    const stdout = &stdout_file_writer.interface;",
+      "",
+      "    $0",
+      "",
+      "    try stdout.flush();",
+      "}"
+    ],
+    "description": "Zig 0.17 main function with Io.File.Writer stdout"
+  },
+  "Main (minimal)": {
+    "prefix": "mainmin",
+    "body": [
+      "const std = @import(\"std\");",
+      "",
+      "pub fn main() !void {",
+      "    $0",
+      "}"
+    ],
+    "description": "Minimal Zig main function"
+  },
+  "Test block": {
+    "prefix": "test",
+    "body": [
+      "test \"${1:description}\" {",
+      "    $0",
+      "}"
+    ],
+    "description": "Zig test block"
+  },
+  "Struct": {
+    "prefix": "struct",
+    "body": [
+      "const ${1:Name} = struct {",
+      "    $0",
+      "};"
+    ],
+    "description": "Zig struct declaration"
+  },
+  "Enum": {
+    "prefix": "enum",
+    "body": [
+      "const ${1:Name} = enum {",
+      "    $0",
+      "};"
+    ],
+    "description": "Zig enum declaration"
+  },
+  "Tagged union": {
+    "prefix": "union",
+    "body": [
+      "const ${1:Name} = union(enum) {",
+      "    $0",
+      "};"
+    ],
+    "description": "Zig tagged union declaration"
+  },
+  "Debug print": {
+    "prefix": "print",
+    "body": [
+      "std.debug.print(\"${1:{s}}\\n\", .{${2:value}});$0"
+    ],
+    "description": "Unbuffered debug print to stderr"
+  },
+  "ArrayList (.empty)": {
+    "prefix": "arrlist",
+    "body": [
+      "var ${1:list}: std.ArrayList(${2:i32}) = .empty;",
+      "defer ${1:list}.deinit(${3:gpa});",
+      "$0"
+    ],
+    "description": "Zig 0.17 unmanaged ArrayList"
+  }
+}

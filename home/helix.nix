@@ -70,12 +70,16 @@ in
         soft-wrap.enable = true;
       };
       keys.normal = {
+        "A-h" = "jump_view_left";
+        "A-j" = "jump_view_down";
+        "A-k" = "jump_view_up";
+        "A-l" = "jump_view_right";
         esc = [
           "collapse_selection"
           "keep_primary_selection"
         ];
         space = {
-          w = ":write";
+          w = ":write-all";
           q = ":quit";
         };
       };
@@ -92,8 +96,33 @@ in
           args = [ "server" ];
         };
         fortls.command = "${pkgs.fortls}/bin/fortls";
-        clangd.command = "${pkgs.clang-tools}/bin/clangd";
-        rust-analyzer.command = "${pkgs.rust-analyzer}/bin/rust-analyzer";
+        clangd = {
+          command = "${pkgs.clang-tools}/bin/clangd";
+          args = [
+            "--background-index"
+            "--clang-tidy"
+            "--header-insertion=iwyu"
+            "--query-driver=**"
+          ];
+        };
+        rust-analyzer = {
+          command = "${pkgs.rust-analyzer}/bin/rust-analyzer";
+          config = {
+            cargo = {
+              sysrootSrc = "${pkgs.rustPlatform.rustLibSrc}";
+            };
+            check = {
+              command = "clippy";
+            };
+          };
+        };
+        zls = {
+          command = "${pkgs.zls}/bin/zls";
+          config = {
+            zig_exe_path = "${pkgs.zig}/bin/zig";
+            zig_lib_path = "${pkgs.zig}/lib/zig";
+          };
+        };
         lua-language-server.command = "${pkgs.lua-language-server}/bin/lua-language-server";
         texlab.command = "${pkgs.texlab}/bin/texlab";
         tinymist = {
@@ -144,6 +173,17 @@ in
         {
           name = "rust";
           language-servers = [ "rust-analyzer" ];
+        }
+        {
+          name = "zig";
+          language-servers = [ "zls" ];
+          formatter = {
+            command = "${pkgs.zig}/bin/zig";
+            args = [
+              "fmt"
+              "--stdin"
+            ];
+          };
         }
         {
           name = "lua";

@@ -15,5 +15,11 @@ in
 {
   # Register the pinned icon theme locally so updates retain the uniform palette.
   xdg.dataFile."zed/extensions/installed/material-icon-theme".source = icons;
-  programs.zed-editor.userSettings.auto_update_extensions.material-icon-theme = false;
+  programs.zed-editor = {
+    extensions = [ "material-icon-theme" ];
+    userSettings = {
+      icon_theme = "Material Icon Theme";
+      auto_update_extensions.material-icon-theme = false;
+    };
+  };
 }
